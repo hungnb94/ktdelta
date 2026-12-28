@@ -2,8 +2,10 @@
 
 use crate::engine::RuleEntry;
 
+mod annotation_spacing;
 mod colon_spacing;
 mod comma_spacing;
+mod comment_spacing;
 mod curly_spacing;
 mod dot_spacing;
 mod double_colon_spacing;
@@ -12,11 +14,14 @@ mod function_type_modifier_spacing;
 mod function_type_reference_spacing;
 mod keyword_spacing;
 mod ktlint_suppression;
+mod modifier_order;
 mod nullable_type_spacing;
 mod op_spacing;
 mod paren_spacing;
 mod range_spacing;
 mod spacing_around_angle_brackets;
+mod spacing_between_declarations_with_annotations;
+mod spacing_between_declarations_with_comments;
 mod spacing_between_function_name_and_opening_parenthesis;
 mod square_brackets_spacing;
 mod then_spacing;
@@ -25,8 +30,10 @@ mod unary_op_spacing;
 /// Every implemented rule, in no particular order.
 pub fn registry() -> &'static [RuleEntry] {
     &[
+        annotation_spacing::ENTRY,
         colon_spacing::ENTRY,
         comma_spacing::ENTRY,
+        comment_spacing::ENTRY,
         curly_spacing::ENTRY,
         dot_spacing::ENTRY,
         double_colon_spacing::ENTRY,
@@ -35,11 +42,14 @@ pub fn registry() -> &'static [RuleEntry] {
         function_type_reference_spacing::ENTRY,
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
+        modifier_order::ENTRY,
         nullable_type_spacing::ENTRY,
         op_spacing::ENTRY,
         paren_spacing::ENTRY,
         range_spacing::ENTRY,
         spacing_around_angle_brackets::ENTRY,
+        spacing_between_declarations_with_annotations::ENTRY,
+        spacing_between_declarations_with_comments::ENTRY,
         spacing_between_function_name_and_opening_parenthesis::ENTRY,
         square_brackets_spacing::ENTRY,
         then_spacing::ENTRY,
