@@ -1,3 +1,4 @@
+pub mod cli;
 pub mod editorconfig;
 pub mod engine;
 pub mod git;

@@ -79,6 +79,13 @@ pub fn check_changed(
     run_check(registry(), source, config, Some(changed))
 }
 
+/// The changed line ranges of a file, asked for once it has been parsed.
+pub type ChangedLines<'c, E> = Box<dyn FnOnce() -> Result<Vec<RangeInclusive<usize>>, E> + 'c>;
+
+fn given<'c, E>(changed: &'c [RangeInclusive<usize>]) -> ChangedLines<'c, E> {
+    Box::new(move || Ok(changed.to_vec()))
+}
+
 /// `format_all` or `format_changed` with the given rules.
 pub fn run_format(
     rules: &[RuleEntry],
@@ -86,12 +93,51 @@ pub fn run_format(
     config: &Config,
     changed: Option<&[RangeInclusive<usize>]>,
 ) -> Result<FormatResult, FormatError> {
+    format_source(rules, source, config, changed.map(given))
+}
+
+/// `format_changed`, so that the ranges can be computed while the file is
+/// parsed. A file without changed lines is returned as it is.
+pub fn format_changed_when_parsed<E: From<FormatError>>(
+    source: &str,
+    config: &Config,
+    changed: ChangedLines<'_, E>,
+) -> Result<FormatResult, E> {
+    format_source(registry(), source, config, Some(changed))
+}
+
+/// `check_changed`, so that the ranges can be computed while the file is
+/// parsed.
+pub fn check_changed_when_parsed<E: From<FormatError>>(
+    source: &str,
+    config: &Config,
+    changed: ChangedLines<'_, E>,
+) -> Result<Vec<Violation>, E> {
+    check_source(registry(), source, config, Some(changed))
+}
+
+fn format_source<E: From<FormatError>>(
+    rules: &[RuleEntry],
+    source: &str,
+    config: &Config,
+    changed: Option<ChangedLines<'_, E>>,
+) -> Result<FormatResult, E> {
     let (bom, content) = line_endings::split_bom(source);
     let normalized = match changed {
         Some(_) => line_endings::normalize_changed(content),
         None => line_endings::normalize_all(content),
     };
-    let mut run = Run::new(config, &normalized, changed, false)?;
+    let mut run = Run::new(config, &normalized, false).map_err(FormatError::from)?;
+    if let Some(changed) = changed {
+        let ranges = changed()?;
+        if ranges.is_empty() {
+            return Ok(FormatResult {
+                output: source.to_string(),
+                violations: Vec::new(),
+            });
+        }
+        run.locked = Some(LockedLines::new(&normalized, &ranges));
+    }
     let order = run.order(rules);
     let mut previous = normalized.clone();
     for _ in 0..MAX_FORMAT_RUNS {
@@ -109,7 +155,7 @@ pub fn run_format(
     if let Some(locked) = &run.locked
         && !locked.verify(&normalized, formatted)
     {
-        return Err(FormatError::LockedLinesChanged);
+        return Err(FormatError::LockedLinesChanged.into());
     }
     let output = if formatted == normalized {
         source.to_string()
@@ -133,12 +179,28 @@ pub fn run_check(
     config: &Config,
     changed: Option<&[RangeInclusive<usize>]>,
 ) -> Result<Vec<Violation>, FormatError> {
+    check_source(rules, source, config, changed.map(given))
+}
+
+fn check_source<E: From<FormatError>>(
+    rules: &[RuleEntry],
+    source: &str,
+    config: &Config,
+    changed: Option<ChangedLines<'_, E>>,
+) -> Result<Vec<Violation>, E> {
     let (_, content) = line_endings::split_bom(source);
     let normalized = match changed {
         Some(_) => line_endings::normalize_changed(content),
         None => line_endings::normalize_all(content),
     };
-    let mut run = Run::new(config, &normalized, changed, true)?;
+    let mut run = Run::new(config, &normalized, true).map_err(FormatError::from)?;
+    if let Some(changed) = changed {
+        let ranges = changed()?;
+        if ranges.is_empty() {
+            return Ok(Vec::new());
+        }
+        run.locked = Some(LockedLines::new(&normalized, &ranges));
+    }
     for index in run.order(rules) {
         run.rule(&rules[index]);
     }
@@ -165,14 +227,13 @@ impl<'a> Run<'a> {
     fn new(
         config: &'a Config,
         source: &str,
-        changed: Option<&[RangeInclusive<usize>]>,
         check_only: bool,
     ) -> Result<Run<'a>, SyntaxError> {
         Ok(Run {
             tree: parse(source)?,
             config,
             check_only,
-            locked: changed.map(|changed| LockedLines::new(source, changed)),
+            locked: None,
             suppressions: Suppressions::new(config),
             violations: Vec::new(),
         })
