@@ -4,6 +4,7 @@ use crate::engine::RuleEntry;
 
 mod annotation;
 mod annotation_spacing;
+mod argument_list_wrapping;
 mod binary_expression_wrapping;
 mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
@@ -89,6 +90,7 @@ pub fn registry() -> &'static [RuleEntry] {
     &[
         annotation::ENTRY,
         annotation_spacing::ENTRY,
+        argument_list_wrapping::ENTRY,
         binary_expression_wrapping::ENTRY,
         blank_line_before_declaration::ENTRY,
         blank_line_between_when_conditions::ENTRY,
