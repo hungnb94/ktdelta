@@ -66,3 +66,34 @@ fn file_annotation() {
          CONSTRUCTOR_CALLEE(TYPE_REFERENCE(USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER))))))"
     );
 }
+
+#[test]
+fn types() {
+    assert_eq!(
+        first("val a: ((Int) -> Unit)?", SyntaxKind::NULLABLE_TYPE),
+        "NULLABLE_TYPE(LPAR FUNCTION_TYPE(VALUE_PARAMETER_LIST(LPAR \
+         VALUE_PARAMETER(TYPE_REFERENCE(USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER)))) RPAR) \
+         ARROW TYPE_REFERENCE(USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER)))) RPAR QUEST)"
+    );
+    parsed("context(a: A, B)\nfun <reified T : Any> List<out T>.f(g: suspend String.() -> T)\n");
+    parsed("fun <T> T?.g(x: Map<String, *>): T & Any where T : CharSequence, T : Any\n");
+}
+
+#[test]
+fn class_with_members() {
+    let source = "/** Doc. */\n@Foo\ninternal data class A<T>(\n    private val x: T,\n) : B(), C {\n    \
+                  companion object\n\n    constructor() : this(null)\n\n    init {\n    }\n}\n";
+    let tree = parsed(source);
+    let class = tree
+        .child_of_kind(tree.root(), SyntaxKind::CLASS)
+        .unwrap();
+    assert_eq!(tree.first_child(class).map(|n| tree.kind(n)), Some(SyntaxKind::KDOC));
+}
+
+#[test]
+fn enum_entries_own_their_separators() {
+    assert_eq!(
+        first("enum class E { A, B; }", SyntaxKind::CLASS_BODY),
+        "CLASS_BODY(LBRACE ENUM_ENTRY(IDENTIFIER COMMA) ENUM_ENTRY(IDENTIFIER SEMICOLON) RBRACE)"
+    );
+}

@@ -14,8 +14,10 @@ pub(super) fn file(p: &mut Parser<'_>) {
     }
     package_directive(p);
     import_list(p);
-    if !p.eof() {
-        p.fail("expecting a top level declaration");
+    while !p.eof() {
+        if !p.eat(SEMICOLON) {
+            p.member();
+        }
     }
 }
 

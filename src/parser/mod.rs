@@ -3,6 +3,7 @@
 
 mod binders;
 mod builder;
+mod declarations;
 mod file;
 mod modifiers;
 mod types;
