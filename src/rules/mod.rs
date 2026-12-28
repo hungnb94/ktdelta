@@ -9,6 +9,7 @@ mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
 mod braces;
 mod chain_wrapping;
+mod class_signature;
 mod colon_spacing;
 mod comma_spacing;
 mod comment_spacing;
@@ -91,6 +92,7 @@ pub fn registry() -> &'static [RuleEntry] {
         blank_line_before_declaration::ENTRY,
         blank_line_between_when_conditions::ENTRY,
         chain_wrapping::ENTRY,
+        class_signature::ENTRY,
         colon_spacing::ENTRY,
         comma_spacing::ENTRY,
         comment_spacing::ENTRY,
