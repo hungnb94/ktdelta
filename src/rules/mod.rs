@@ -11,6 +11,7 @@ mod comment_spacing;
 mod curly_spacing;
 mod dot_spacing;
 mod double_colon_spacing;
+mod final_newline;
 mod fun_keyword_spacing;
 mod function_type_modifier_spacing;
 mod function_type_reference_spacing;
@@ -21,8 +22,14 @@ mod no_blank_line_before_rbrace;
 mod no_blank_line_in_list;
 mod no_blank_lines_in_chained_method_calls;
 mod no_consecutive_blank_lines;
+mod no_empty_class_body;
 mod no_empty_first_line_in_class_body;
 mod no_empty_first_line_in_method_block;
+mod no_line_break_after_else;
+mod no_line_break_before_assignment;
+mod no_multi_spaces;
+mod no_trailing_spaces;
+mod no_unit_return;
 mod nullable_type_spacing;
 mod op_spacing;
 mod paren_spacing;
@@ -47,6 +54,7 @@ pub fn registry() -> &'static [RuleEntry] {
         curly_spacing::ENTRY,
         dot_spacing::ENTRY,
         double_colon_spacing::ENTRY,
+        final_newline::ENTRY,
         fun_keyword_spacing::ENTRY,
         function_type_modifier_spacing::ENTRY,
         function_type_reference_spacing::ENTRY,
@@ -57,8 +65,14 @@ pub fn registry() -> &'static [RuleEntry] {
         no_blank_line_in_list::ENTRY,
         no_blank_lines_in_chained_method_calls::ENTRY,
         no_consecutive_blank_lines::ENTRY,
+        no_empty_class_body::ENTRY,
         no_empty_first_line_in_class_body::ENTRY,
         no_empty_first_line_in_method_block::ENTRY,
+        no_line_break_after_else::ENTRY,
+        no_line_break_before_assignment::ENTRY,
+        no_multi_spaces::ENTRY,
+        no_trailing_spaces::ENTRY,
+        no_unit_return::ENTRY,
         nullable_type_spacing::ENTRY,
         op_spacing::ENTRY,
         paren_spacing::ENTRY,
