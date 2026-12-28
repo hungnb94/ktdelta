@@ -1,0 +1,6 @@
+/**
+ * Doc
+ */
+class Foo {
+    // Comment
+}

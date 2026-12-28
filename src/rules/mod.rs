@@ -37,6 +37,7 @@ mod if_else_bracing;
 mod if_else_wrapping;
 mod import_layout;
 mod import_ordering;
+mod indent;
 mod kdoc_wrapping;
 mod keyword_spacing;
 mod ktlint_suppression;
@@ -122,6 +123,7 @@ pub fn registry() -> &'static [RuleEntry] {
         if_else_bracing::ENTRY,
         if_else_wrapping::ENTRY,
         import_ordering::ENTRY,
+        indent::ENTRY,
         kdoc_wrapping::ENTRY,
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
