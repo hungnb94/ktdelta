@@ -32,6 +32,7 @@ mod import_ordering;
 mod kdoc_wrapping;
 mod keyword_spacing;
 mod ktlint_suppression;
+mod line_wrapping;
 mod modifier_order;
 mod multiline_if_else;
 mod multiline_loop;
@@ -52,7 +53,10 @@ mod no_unused_imports;
 mod nullable_type_spacing;
 mod op_spacing;
 mod parameter_list_spacing;
+mod parameter_list_wrapping;
+mod parameter_wrapping;
 mod paren_spacing;
+mod property_wrapping;
 mod range_spacing;
 mod spacing_around_angle_brackets;
 mod spacing_between_declarations_with_annotations;
@@ -119,7 +123,10 @@ pub fn registry() -> &'static [RuleEntry] {
         nullable_type_spacing::ENTRY,
         op_spacing::ENTRY,
         parameter_list_spacing::ENTRY,
+        parameter_list_wrapping::ENTRY,
+        parameter_wrapping::ENTRY,
         paren_spacing::ENTRY,
+        property_wrapping::ENTRY,
         range_spacing::ENTRY,
         spacing_around_angle_brackets::ENTRY,
         spacing_between_declarations_with_annotations::ENTRY,
