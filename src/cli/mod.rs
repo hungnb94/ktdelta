@@ -4,6 +4,7 @@ mod args;
 mod check;
 mod files;
 mod format;
+mod hook;
 mod process;
 
 use std::ffi::OsString;
@@ -19,6 +20,7 @@ pub fn run(arguments: impl IntoIterator<Item = OsString>) -> ExitCode {
     let code = match args::parse(arguments) {
         Ok(Command::Format { all, paths }) => format::run(all, &paths),
         Ok(Command::Check { all, staged, paths }) => check::run(all, staged, &paths),
+        Ok(Command::HookClaude) => hook::run(),
         Ok(Command::Help) => {
             print!("{}", args::HELP);
             0

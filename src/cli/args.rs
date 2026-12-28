@@ -11,6 +11,7 @@ Usage:
   ktdelta check [PATH]...          list violations on changed lines
   ktdelta check --all [PATH]...    list violations in whole files
   ktdelta check --staged [PATH]... list violations on staged lines
+  ktdelta hook claude              format the file of a PostToolUse event
   ktdelta --help
   ktdelta --version
 
@@ -26,6 +27,7 @@ pub enum Command {
         staged: bool,
         paths: Vec<PathBuf>,
     },
+    HookClaude,
     Help,
     Version,
 }
@@ -78,6 +80,13 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Command, S
                 return Err("--all and --staged cannot be used together".to_string());
             }
             Ok(Command::Check { all, staged, paths })
+        }
+        Some("hook") => {
+            let rest: Vec<OsString> = arguments.collect();
+            match rest.as_slice() {
+                [agent] if agent == "claude" => Ok(Command::HookClaude),
+                _ => Err("usage: ktdelta hook claude".to_string()),
+            }
         }
         _ => Err(format!("unknown command: {}", name.to_string_lossy())),
     }
