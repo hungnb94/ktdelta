@@ -114,6 +114,20 @@ impl Tree {
         node.is_some_and(|n| self.is_white_space_without_newline(n))
     }
 
+    /// The siblings after `node`, nearest first.
+    pub fn next_siblings(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+        std::iter::successors(self.next_sibling(node), |&n| self.next_sibling(n))
+    }
+
+    /// The siblings before `node`, nearest first.
+    pub fn prev_siblings(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+        std::iter::successors(self.prev_sibling(node), |&n| self.prev_sibling(n))
+    }
+
+    pub fn parent_kind(&self, node: NodeId) -> Option<SyntaxKind> {
+        self.parent(node).map(|parent| self.kind(parent))
+    }
+
     pub fn is_white_space(&self, node: NodeId) -> bool {
         self.kind(node) == WHITE_SPACE
     }

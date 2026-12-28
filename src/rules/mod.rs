@@ -2,11 +2,25 @@
 
 use crate::engine::RuleEntry;
 
+mod colon_spacing;
+mod comma_spacing;
+mod dot_spacing;
+mod double_colon_spacing;
 mod ktlint_suppression;
+mod range_spacing;
+mod unary_op_spacing;
 
 /// Every implemented rule, in no particular order.
 pub fn registry() -> &'static [RuleEntry] {
-    &[ktlint_suppression::ENTRY]
+    &[
+        colon_spacing::ENTRY,
+        comma_spacing::ENTRY,
+        dot_spacing::ENTRY,
+        double_colon_spacing::ENTRY,
+        ktlint_suppression::ENTRY,
+        range_spacing::ENTRY,
+        unary_op_spacing::ENTRY,
+    ]
 }
 
 /// Formats `source` with one rule, allowing changes to line `changed` only.

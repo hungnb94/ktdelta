@@ -140,6 +140,21 @@ impl Tree {
         }
     }
 
+    /// Moves or adds `node` in front of `anchor`.
+    pub fn insert_before(&mut self, anchor: NodeId, node: NodeId) {
+        if let Some(parent) = self.parent(anchor) {
+            self.insert(parent, node, Some(anchor));
+        }
+    }
+
+    /// Moves or adds `node` behind `anchor`.
+    pub fn insert_after(&mut self, anchor: NodeId, node: NodeId) {
+        if let Some(parent) = self.parent(anchor) {
+            let next = self.next_sibling(anchor);
+            self.insert(parent, node, next);
+        }
+    }
+
     pub fn remove(&mut self, node: NodeId) {
         let Some(parent) = self.parent(node) else {
             return;
