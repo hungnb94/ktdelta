@@ -8,6 +8,9 @@ pub const HELP: &str = "Format the changed lines of Kotlin files to the ktlint 1
 Usage:
   ktdelta format [PATH]...         format the lines changed against HEAD
   ktdelta format --all [PATH]...   format whole files
+  ktdelta check [PATH]...          list violations on changed lines
+  ktdelta check --all [PATH]...    list violations in whole files
+  ktdelta check --staged [PATH]... list violations on staged lines
   ktdelta --help
   ktdelta --version
 
@@ -18,6 +21,11 @@ Exit codes: 0 clean or formatted, 1 violations found, 2 error.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
     Format { all: bool, paths: Vec<PathBuf> },
+    Check {
+        all: bool,
+        staged: bool,
+        paths: Vec<PathBuf>,
+    },
     Help,
     Version,
 }
@@ -25,6 +33,7 @@ pub enum Command {
 #[derive(Default)]
 struct Options {
     all: bool,
+    staged: bool,
     paths: Vec<PathBuf>,
 }
 
@@ -39,6 +48,8 @@ fn options(arguments: impl Iterator<Item = OsString>) -> Result<Options, String>
             only_paths = true;
         } else if text == "--all" {
             options.all = true;
+        } else if text == "--staged" {
+            options.staged = true;
         } else {
             return Err(format!("unknown option: {text}"));
         }
@@ -55,8 +66,18 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Command, S
         Some("--help" | "-h" | "help") => Ok(Command::Help),
         Some("--version" | "-V") => Ok(Command::Version),
         Some("format") => {
-            let Options { all, paths } = options(arguments)?;
+            let Options { all, staged, paths } = options(arguments)?;
+            if staged {
+                return Err("format does not take --staged".to_string());
+            }
             Ok(Command::Format { all, paths })
+        }
+        Some("check") => {
+            let Options { all, staged, paths } = options(arguments)?;
+            if all && staged {
+                return Err("--all and --staged cannot be used together".to_string());
+            }
+            Ok(Command::Check { all, staged, paths })
         }
         _ => Err(format!("unknown command: {}", name.to_string_lossy())),
     }
@@ -86,5 +107,7 @@ mod tests {
         assert!(command(&[]).is_err());
         assert!(command(&["fmt"]).is_err());
         assert!(command(&["format", "--fast"]).is_err());
+        assert!(command(&["format", "--staged"]).is_err());
+        assert!(command(&["check", "--all", "--staged"]).is_err());
     }
 }

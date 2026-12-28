@@ -1,6 +1,7 @@
 //! The command line: which files to look at and what to do with each.
 
 mod args;
+mod check;
 mod files;
 mod format;
 mod process;
@@ -17,6 +18,7 @@ pub use process::{FileError, check_file, format_file};
 pub fn run(arguments: impl IntoIterator<Item = OsString>) -> ExitCode {
     let code = match args::parse(arguments) {
         Ok(Command::Format { all, paths }) => format::run(all, &paths),
+        Ok(Command::Check { all, staged, paths }) => check::run(all, staged, &paths),
         Ok(Command::Help) => {
             print!("{}", args::HELP);
             0
