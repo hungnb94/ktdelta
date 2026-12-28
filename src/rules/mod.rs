@@ -8,6 +8,7 @@ mod blank_line_between_when_conditions;
 mod colon_spacing;
 mod comma_spacing;
 mod comment_spacing;
+mod comment_wrapping;
 mod curly_spacing;
 mod dot_spacing;
 mod double_colon_spacing;
@@ -17,6 +18,7 @@ mod function_type_modifier_spacing;
 mod function_type_reference_spacing;
 mod import_layout;
 mod import_ordering;
+mod kdoc_wrapping;
 mod keyword_spacing;
 mod ktlint_suppression;
 mod modifier_order;
@@ -30,6 +32,7 @@ mod no_empty_first_line_in_method_block;
 mod no_line_break_after_else;
 mod no_line_break_before_assignment;
 mod no_multi_spaces;
+mod no_single_line_block_comment;
 mod no_trailing_spaces;
 mod no_unit_return;
 mod no_unused_imports;
@@ -54,6 +57,7 @@ pub fn registry() -> &'static [RuleEntry] {
         colon_spacing::ENTRY,
         comma_spacing::ENTRY,
         comment_spacing::ENTRY,
+        comment_wrapping::ENTRY,
         curly_spacing::ENTRY,
         dot_spacing::ENTRY,
         double_colon_spacing::ENTRY,
@@ -62,6 +66,7 @@ pub fn registry() -> &'static [RuleEntry] {
         function_type_modifier_spacing::ENTRY,
         function_type_reference_spacing::ENTRY,
         import_ordering::ENTRY,
+        kdoc_wrapping::ENTRY,
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
         modifier_order::ENTRY,
@@ -75,6 +80,7 @@ pub fn registry() -> &'static [RuleEntry] {
         no_line_break_after_else::ENTRY,
         no_line_break_before_assignment::ENTRY,
         no_multi_spaces::ENTRY,
+        no_single_line_block_comment::ENTRY,
         no_trailing_spaces::ENTRY,
         no_unit_return::ENTRY,
         no_unused_imports::ENTRY,
