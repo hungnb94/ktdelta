@@ -5,6 +5,7 @@ pub mod lexer;
 mod tree;
 
 pub use kind::{KindSet, SyntaxKind, token_sets};
+pub use journal::{Mark, TextChange};
 pub use tree::{NodeId, Tree, TreeBuilder};
 
 #[cfg(test)]
