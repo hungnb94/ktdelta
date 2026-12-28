@@ -220,6 +220,7 @@ impl<'a> Run<'a> {
                     // Tested once per node; the answer also covers the exit.
                     let visited = interests.contains(cx.tree.kind(node))
                         && (entry.meta.internal
+                            || entry.meta.ignores_suppressions
                             || !self
                                 .suppressions
                                 .is_suppressed(cx.tree, node, entry.meta.id));

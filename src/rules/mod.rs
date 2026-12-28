@@ -32,6 +32,7 @@ mod no_line_break_before_assignment;
 mod no_multi_spaces;
 mod no_trailing_spaces;
 mod no_unit_return;
+mod no_unused_imports;
 mod nullable_type_spacing;
 mod op_spacing;
 mod paren_spacing;
@@ -76,6 +77,7 @@ pub fn registry() -> &'static [RuleEntry] {
         no_multi_spaces::ENTRY,
         no_trailing_spaces::ENTRY,
         no_unit_return::ENTRY,
+        no_unused_imports::ENTRY,
         nullable_type_spacing::ENTRY,
         op_spacing::ENTRY,
         paren_spacing::ENTRY,

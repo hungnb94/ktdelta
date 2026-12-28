@@ -57,6 +57,8 @@ pub struct RuleMeta {
     pub experimental: bool,
     pub only_when_enabled_explicitly: bool,
     pub run_as_late_as_possible: bool,
+    /// Visits suppressed nodes too.
+    pub ignores_suppressions: bool,
     pub run_after: &'static [RunAfter],
 }
 
@@ -69,6 +71,7 @@ impl RuleMeta {
             experimental: false,
             only_when_enabled_explicitly: false,
             run_as_late_as_possible: false,
+            ignores_suppressions: false,
             run_after: &[],
         }
     }
@@ -95,6 +98,11 @@ impl RuleMeta {
 
     pub const fn run_as_late_as_possible(mut self) -> RuleMeta {
         self.run_as_late_as_possible = true;
+        self
+    }
+
+    pub const fn ignores_suppressions(mut self) -> RuleMeta {
+        self.ignores_suppressions = true;
         self
     }
 
