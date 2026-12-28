@@ -27,6 +27,7 @@ mod expression_operand_wrapping;
 mod final_newline;
 mod fun_keyword_spacing;
 mod function_expression_body;
+mod function_literal;
 mod function_return_type_spacing;
 mod function_signature;
 mod function_start_of_body_spacing;
@@ -112,6 +113,7 @@ pub fn registry() -> &'static [RuleEntry] {
         final_newline::ENTRY,
         fun_keyword_spacing::ENTRY,
         function_expression_body::ENTRY,
+        function_literal::ENTRY,
         function_return_type_spacing::ENTRY,
         function_signature::ENTRY,
         function_start_of_body_spacing::ENTRY,
