@@ -29,7 +29,91 @@ pub fn utf16_len(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
+/// Whether the Kotlin PSI class of `kind` is a `KtDeclaration`.
+pub fn is_kt_declaration(kind: SyntaxKind) -> bool {
+    matches!(
+        kind,
+        CLASS
+            | OBJECT_DECLARATION
+            | FUN
+            | PROPERTY
+            | TYPEALIAS
+            | ENUM_ENTRY
+            | CLASS_INITIALIZER
+            | SECONDARY_CONSTRUCTOR
+            | PRIMARY_CONSTRUCTOR
+            | PROPERTY_ACCESSOR
+            | DESTRUCTURING_DECLARATION
+            | DESTRUCTURING_DECLARATION_ENTRY
+            | VALUE_PARAMETER
+            | TYPE_PARAMETER
+            | FUNCTION_LITERAL
+    )
+}
+
+/// Whether the Kotlin PSI class of `kind` is a `KtExpression`, which includes
+/// every declaration.
+pub fn is_kt_expression(kind: SyntaxKind) -> bool {
+    is_kt_declaration(kind)
+        || matches!(
+            kind,
+            REFERENCE_EXPRESSION
+                | ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION
+                | OPERATION_REFERENCE
+                | NULL
+                | BOOLEAN_CONSTANT
+                | FLOAT_CONSTANT
+                | CHARACTER_CONSTANT
+                | INTEGER_CONSTANT
+                | STRING_TEMPLATE
+                | BINARY_EXPRESSION
+                | BINARY_WITH_TYPE
+                | IS_EXPRESSION
+                | PREFIX_EXPRESSION
+                | POSTFIX_EXPRESSION
+                | CALL_EXPRESSION
+                | DOT_QUALIFIED_EXPRESSION
+                | SAFE_ACCESS_EXPRESSION
+                | ARRAY_ACCESS_EXPRESSION
+                | CALLABLE_REFERENCE_EXPRESSION
+                | CLASS_LITERAL_EXPRESSION
+                | COLLECTION_LITERAL_EXPRESSION
+                | PARENTHESIZED
+                | RETURN
+                | THROW
+                | CONTINUE
+                | BREAK
+                | IF
+                | WHEN
+                | TRY
+                | FOR
+                | WHILE
+                | DO_WHILE
+                | LAMBDA_EXPRESSION
+                | ANNOTATED_EXPRESSION
+                | LABELED_EXPRESSION
+                | THIS_EXPRESSION
+                | SUPER_EXPRESSION
+                | OBJECT_LITERAL
+                | BLOCK
+        )
+}
+
 impl Tree {
+    pub fn is_kind(&self, node: Option<NodeId>, kind: SyntaxKind) -> bool {
+        node.is_some_and(|n| self.kind(n) == kind)
+    }
+
+    /// Whether `node` exists and is whitespace holding a line break.
+    pub fn is_newline_space(&self, node: Option<NodeId>) -> bool {
+        node.is_some_and(|n| self.is_white_space_with_newline(n))
+    }
+
+    /// Whether `node` exists and is whitespace within one line.
+    pub fn is_inline_space(&self, node: Option<NodeId>) -> bool {
+        node.is_some_and(|n| self.is_white_space_without_newline(n))
+    }
+
     pub fn is_white_space(&self, node: NodeId) -> bool {
         self.kind(node) == WHITE_SPACE
     }

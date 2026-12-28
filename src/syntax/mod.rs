@@ -7,7 +7,7 @@ pub mod lexer;
 mod tree;
 
 pub use kind::{KindSet, SyntaxKind, token_sets};
-pub use ext::utf16_len;
+pub use ext::{is_kt_declaration, is_kt_expression, utf16_len};
 pub use indent_config::{IndentConfig, IndentStyle};
 pub use journal::{Mark, TextChange};
 pub use tree::{NodeId, Tree, TreeBuilder};

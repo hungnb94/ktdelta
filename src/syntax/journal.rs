@@ -118,6 +118,15 @@ impl Tree {
         node
     }
 
+    /// A detached node holding `children`, which are moved into it.
+    pub fn new_composite(&mut self, kind: SyntaxKind, children: &[NodeId]) -> NodeId {
+        let node = self.new_node(kind);
+        for &child in children {
+            self.insert(node, child, None);
+        }
+        node
+    }
+
     /// Inserts `child` under `parent` in front of `before`, or at the end. An
     /// already linked `child` is moved.
     pub fn insert(&mut self, parent: NodeId, child: NodeId, before: Option<NodeId>) {
