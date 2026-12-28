@@ -1,0 +1,63 @@
+//! Which declarations own the comments around them, as in the Kotlin parser.
+
+use crate::syntax::SyntaxKind::{self, *};
+use crate::syntax::lexer::Token;
+
+pub(super) fn binds_preceding(kind: SyntaxKind) -> bool {
+    matches!(
+        kind,
+        CLASS
+            | OBJECT_DECLARATION
+            | FUN
+            | PROPERTY
+            | TYPEALIAS
+            | ENUM_ENTRY
+            | SECONDARY_CONSTRUCTOR
+            | CLASS_INITIALIZER
+            | DESTRUCTURING_DECLARATION
+            | PROPERTY_ACCESSOR
+            | VALUE_PARAMETER
+    )
+}
+
+pub(super) fn binds_trailing(kind: SyntaxKind) -> bool {
+    kind == IMPORT_DIRECTIVE || (binds_preceding(kind) && kind != VALUE_PARAMETER)
+}
+
+/// The index in `trivia` from which it belongs to the declaration that follows.
+pub(super) fn preceding_split(source: &str, trivia: &[Token], has_previous: bool) -> usize {
+    if let Some(doc) = trivia.iter().rposition(|t| t.kind == KDOC) {
+        return doc;
+    }
+    let mut split = trivia.len();
+    for (index, token) in trivia.iter().enumerate().rev() {
+        if token.kind == WHITE_SPACE {
+            if token.text(source).matches('\n').count() > 1 {
+                break;
+            }
+            continue;
+        }
+        let trails_previous_line = has_previous
+            && !trivia[..index]
+                .iter()
+                .any(|t| t.text(source).contains('\n'));
+        if trails_previous_line || token.kind == SHEBANG_COMMENT {
+            break;
+        }
+        split = index;
+    }
+    split
+}
+
+/// How many of the following tokens are comments on the same line.
+pub(super) fn trailing_count(source: &str, following: &[Token]) -> usize {
+    let mut count = 0;
+    for (index, token) in following.iter().enumerate() {
+        match token.kind {
+            WHITE_SPACE if !token.text(source).contains('\n') => {}
+            EOL_COMMENT | BLOCK_COMMENT => count = index + 1,
+            _ => break,
+        }
+    }
+    count
+}
