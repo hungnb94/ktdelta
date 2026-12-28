@@ -8,6 +8,7 @@ mod argument_list_wrapping;
 mod binary_expression_wrapping;
 mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
+mod block_comment_initial_star_alignment;
 mod braces;
 mod chain_method_continuation;
 mod chain_wrapping;
@@ -77,6 +78,7 @@ mod spacing_between_function_name_and_opening_parenthesis;
 mod square_brackets_spacing;
 mod statement_wrapping;
 mod string_template;
+mod string_template_indent;
 mod then_spacing;
 mod trailing_comma_on_call_site;
 mod trailing_comma_on_declaration_site;
@@ -97,6 +99,7 @@ pub fn registry() -> &'static [RuleEntry] {
         binary_expression_wrapping::ENTRY,
         blank_line_before_declaration::ENTRY,
         blank_line_between_when_conditions::ENTRY,
+        block_comment_initial_star_alignment::ENTRY,
         chain_method_continuation::ENTRY,
         chain_wrapping::ENTRY,
         class_signature::ENTRY,
@@ -162,6 +165,7 @@ pub fn registry() -> &'static [RuleEntry] {
         square_brackets_spacing::ENTRY,
         statement_wrapping::ENTRY,
         string_template::ENTRY,
+        string_template_indent::ENTRY,
         then_spacing::ENTRY,
         trailing_comma_on_call_site::ENTRY,
         trailing_comma_on_declaration_site::ENTRY,
