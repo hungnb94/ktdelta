@@ -98,7 +98,7 @@ mod tests {
 
     macro_rules! after {
         ($($rule:literal),+) => {
-            &[$(RunAfter::regardless($rule)),+]
+            const { &[$(RunAfter::regardless($rule)),+] }
         };
     }
 
@@ -157,7 +157,7 @@ mod tests {
             "no-single-line-block-comment" => meta.run_after(after!("comment-wrapping")),
             "no-unused-imports" => meta.only_when_enabled_explicitly(),
             "string-template-indent" => {
-                meta.run_after(&[RunAfter::only_when_enabled("indent")])
+                meta.run_after(const { &[RunAfter::only_when_enabled("indent")] })
             }
             "trailing-comma-on-call-site" | "trailing-comma-on-declaration-site" => meta
                 .run_as_late_as_possible()
