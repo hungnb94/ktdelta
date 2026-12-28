@@ -1,7 +1,8 @@
 val a =
     when (b) {
-        else ->
+        else -> {
             listOf(
                 1,
             )
+        }
     }

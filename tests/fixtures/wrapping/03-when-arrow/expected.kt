@@ -1,11 +1,15 @@
 fun foo(a: Int) =
     when (a) {
-        1 -> bar(
-            a
-        )
+        1 -> {
+            bar(
+                a,
+            )
+        }
 
-        else -> baz(
-            a,
-            a
-        )
+        else -> {
+            baz(
+                a,
+                a,
+            )
+        }
     }

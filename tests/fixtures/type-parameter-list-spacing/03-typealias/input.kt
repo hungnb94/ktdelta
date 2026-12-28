@@ -1,1 +1,1 @@
-typealias Foo <T>= List<T>
+typealias Foo <T>  = List<T>

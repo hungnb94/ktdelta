@@ -1,4 +1,4 @@
 class Foo {
-    /* a */
+    // a
     val a = 1
 }

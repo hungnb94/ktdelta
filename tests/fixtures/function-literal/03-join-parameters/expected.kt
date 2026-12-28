@@ -1,7 +1,4 @@
 val x =
-    foo {
-            a,
-            b,
-        ->
+    foo { a, b ->
         a + b
     }

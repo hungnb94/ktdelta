@@ -1,4 +1,5 @@
 val a =
     foo(
-        bbbbbbbbbbbbbbbb + cccccc,
+        bbbbbbbbbbbbbbbb +
+            cccccc,
     )

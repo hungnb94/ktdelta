@@ -1,2 +1,1 @@
-fun foo() = // comment
-    1
+fun foo() // comment = 1

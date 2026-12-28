@@ -1,5 +1,4 @@
 class Foo {
-    @Volatile
-    @Transient
+    @Volatile @Transient
     var a = 1
 }

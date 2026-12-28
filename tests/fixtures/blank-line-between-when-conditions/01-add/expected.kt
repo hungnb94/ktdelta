@@ -4,6 +4,8 @@ fun foo() {
             b()
         }
 
-        else -> c()
+        else -> {
+            c()
+        }
     }
 }

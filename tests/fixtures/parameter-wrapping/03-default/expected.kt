@@ -1,4 +1,3 @@
 class A(
-    aaaaaaaaaaaa: Int =
-        123456789,
+    aaaaaaaaaaaa: Int = 123456789,
 )

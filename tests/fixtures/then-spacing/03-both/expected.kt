@@ -1,1 +1,6 @@
-val a = if (b) { c } else d
+val a =
+    if (b) {
+        c
+    } else {
+        d
+    }

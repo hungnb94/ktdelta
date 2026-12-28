@@ -1,6 +1,7 @@
 enum class Foo {
     A,
-    B;
+    B,
+    ;
 
     fun bar() = 1
 }

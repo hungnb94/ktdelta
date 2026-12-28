@@ -1,4 +1,4 @@
 class A(
     aaaaaaaaaaaaaaaaaaaaa:
-    Int,
+        Int,
 )
