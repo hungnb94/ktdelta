@@ -5,6 +5,7 @@ use crate::engine::RuleEntry;
 mod annotation_spacing;
 mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
+mod chain_wrapping;
 mod colon_spacing;
 mod comma_spacing;
 mod comment_spacing;
@@ -49,10 +50,12 @@ mod spacing_between_declarations_with_annotations;
 mod spacing_between_declarations_with_comments;
 mod spacing_between_function_name_and_opening_parenthesis;
 mod square_brackets_spacing;
+mod string_template;
 mod then_spacing;
 mod type_argument_list_spacing;
 mod type_parameter_list_spacing;
 mod unary_op_spacing;
+mod unnecessary_parentheses_before_trailing_lambda;
 
 /// Every implemented rule, in no particular order.
 pub fn registry() -> &'static [RuleEntry] {
@@ -60,6 +63,7 @@ pub fn registry() -> &'static [RuleEntry] {
         annotation_spacing::ENTRY,
         blank_line_before_declaration::ENTRY,
         blank_line_between_when_conditions::ENTRY,
+        chain_wrapping::ENTRY,
         colon_spacing::ENTRY,
         comma_spacing::ENTRY,
         comment_spacing::ENTRY,
@@ -103,10 +107,12 @@ pub fn registry() -> &'static [RuleEntry] {
         spacing_between_declarations_with_comments::ENTRY,
         spacing_between_function_name_and_opening_parenthesis::ENTRY,
         square_brackets_spacing::ENTRY,
+        string_template::ENTRY,
         then_spacing::ENTRY,
         type_argument_list_spacing::ENTRY,
         type_parameter_list_spacing::ENTRY,
         unary_op_spacing::ENTRY,
+        unnecessary_parentheses_before_trailing_lambda::ENTRY,
     ]
 }
 
