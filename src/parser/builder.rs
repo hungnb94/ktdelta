@@ -191,7 +191,7 @@ fn open(builder: &mut Builder<'_>, opens: &[SyntaxKind], token: Option<usize>, r
         && opens
             .iter()
             .any(|&k| matches!(k, PACKAGE_DIRECTIVE | IMPORT_LIST));
-    let pending = if header {
+    let pending: &[Token] = if header {
         &[]
     } else {
         builder.pending(next_start.unwrap_or(builder.source.len()))

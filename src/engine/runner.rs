@@ -91,7 +91,7 @@ pub fn run_format(
         Some(_) => line_endings::normalize_changed(content),
         None => line_endings::normalize_all(content),
     };
-    let mut run = Run::new(rules, config, &normalized, changed, false)?;
+    let mut run = Run::new(config, &normalized, changed, false)?;
     let order = run.order(rules);
     let mut previous = normalized.clone();
     for _ in 0..MAX_FORMAT_RUNS {
@@ -138,7 +138,7 @@ pub fn run_check(
         Some(_) => line_endings::normalize_changed(content),
         None => line_endings::normalize_all(content),
     };
-    let mut run = Run::new(rules, config, &normalized, changed, true)?;
+    let mut run = Run::new(config, &normalized, changed, true)?;
     for index in run.order(rules) {
         run.rule(&rules[index]);
     }
@@ -163,13 +163,11 @@ struct Run<'a> {
 
 impl<'a> Run<'a> {
     fn new(
-        rules: &[RuleEntry],
         config: &'a Config,
         source: &str,
         changed: Option<&[RangeInclusive<usize>]>,
         check_only: bool,
     ) -> Result<Run<'a>, SyntaxError> {
-        debug_assert!(rules.iter().all(|r| !r.meta.id.is_empty()));
         Ok(Run {
             tree: parse(source)?,
             config,

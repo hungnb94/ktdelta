@@ -113,12 +113,12 @@ impl Tree {
 
     /// The non-empty leaves after `node`.
     pub fn leaves_forward(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
-        std::iter::successors(self.next_leaf(node), |&n| self.next_leaf(n))
+        std::iter::successors(self.next_leaf(node), move |&n| self.next_leaf(n))
     }
 
     /// The non-empty leaves before `node`, nearest first.
     pub fn leaves_backward(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
-        std::iter::successors(self.prev_leaf(node), |&n| self.prev_leaf(n))
+        std::iter::successors(self.prev_leaf(node), move |&n| self.prev_leaf(n))
     }
 
     pub fn prev_code_leaf(&self, node: NodeId) -> Option<NodeId> {

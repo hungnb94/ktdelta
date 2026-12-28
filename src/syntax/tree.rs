@@ -123,7 +123,7 @@ impl Tree {
     }
 
     pub fn children(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
-        std::iter::successors(self.first_child(node), |&n| self.next_sibling(n))
+        std::iter::successors(self.first_child(node), move |&n| self.next_sibling(n))
     }
 
     pub fn child_of_kind(&self, node: NodeId, kind: SyntaxKind) -> Option<NodeId> {
@@ -149,7 +149,7 @@ impl Tree {
 
     /// The parents of `node`, nearest first.
     pub fn ancestors(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
-        std::iter::successors(self.parent(node), |&n| self.parent(n))
+        std::iter::successors(self.parent(node), move |&n| self.parent(n))
     }
 
     pub fn first_leaf_or_self(&self, node: NodeId) -> NodeId {
