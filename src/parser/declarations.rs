@@ -81,6 +81,10 @@ impl Parser<'_> {
 
     /// Parses one declaration. A `local` one leaves `;` to the block.
     pub(super) fn declaration(&mut self, local: bool) {
+        self.nested((), |p| p.unguarded_declaration(local));
+    }
+
+    fn unguarded_declaration(&mut self, local: bool) {
         let marker = self.start();
         let is_enum = self.has_modifier_ahead(ENUM_KEYWORD);
         self.modifiers();

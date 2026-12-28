@@ -6,6 +6,11 @@ use super::{Completed, Parser};
 
 impl Parser<'_> {
     pub(super) fn type_reference(&mut self) -> Completed {
+        let fallback = Completed(self.events.len());
+        self.nested(fallback, Self::unguarded_type_reference)
+    }
+
+    fn unguarded_type_reference(&mut self) -> Completed {
         let marker = self.start();
         self.type_modifiers();
         self.type_element();
@@ -74,7 +79,7 @@ impl Parser<'_> {
         } else if self.eat(LPAR) {
             self.with_newlines(false, |p| {
                 p.type_modifiers();
-                p.type_element();
+                p.nested((), Self::type_element);
                 p.expect(RPAR, "')'");
             });
         } else if self.at_soft(DYNAMIC_KEYWORD) {

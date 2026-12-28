@@ -5,25 +5,34 @@ mod binders;
 mod builder;
 mod control_flow;
 mod declarations;
+mod error;
 mod expressions;
 mod file;
 mod literals;
 mod modifiers;
 mod types;
 
+pub use error::SyntaxError;
 
 use crate::syntax::SyntaxKind::{self, *};
 use crate::syntax::lexer::{self, Token};
 use crate::syntax::Tree;
 
-const MAX_DEPTH: usize = 400;
+const MAX_DEPTH: usize = 600;
 
-pub fn parse(source: &str) -> Result<Tree, (usize, String)> {
+/// Parses a file whose line endings are already `\n`.
+pub fn parse(source: &str) -> Result<Tree, SyntaxError> {
+    if u32::try_from(source.len()).is_err() {
+        return Err(SyntaxError::new(source, 0, "file is too large"));
+    }
     let raw = lexer::lex(source);
+    if let Some((offset, message)) = error::lexical_error(source, &raw) {
+        return Err(SyntaxError::new(source, offset, message));
+    }
     let mut parser = Parser::new(source, &raw);
     file::file(&mut parser);
     match parser.error {
-        Some(error) => Err(error),
+        Some((offset, message)) => Err(SyntaxError::new(source, offset, &message)),
         None => Ok(builder::build(source, &raw, parser.events)),
     }
 }

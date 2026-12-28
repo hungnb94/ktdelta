@@ -11,6 +11,9 @@ pub enum KDocElement {
 
 use KDocElement::{Node, Token};
 
+/// Keeps the nesting of qualified names, which is recursed over, bounded.
+const MAX_NAME_PARTS: usize = 64;
+
 impl KDocElement {
     pub fn kind(&self) -> SyntaxKind {
         match self {
@@ -228,6 +231,9 @@ fn lex_after_tag(name: &str, rest: &str, builder: &mut Builder) {
 }
 
 fn qualified_name(text: &str) -> Option<KDocElement> {
+    if text.split('.').nth(MAX_NAME_PARTS).is_some() {
+        return None;
+    }
     let mut node: Option<KDocElement> = None;
     for part in text.split('.') {
         let valid = (part.len() > 2 && part.starts_with('`') && part.ends_with('`'))
