@@ -77,6 +77,7 @@ mod type_parameter_list_spacing;
 mod unary_op_spacing;
 mod unnecessary_parentheses_before_trailing_lambda;
 mod when_entry_bracing;
+mod wrapping;
 
 /// Every implemented rule, in no particular order.
 pub fn registry() -> &'static [RuleEntry] {
@@ -152,6 +153,7 @@ pub fn registry() -> &'static [RuleEntry] {
         unary_op_spacing::ENTRY,
         unnecessary_parentheses_before_trailing_lambda::ENTRY,
         when_entry_bracing::ENTRY,
+        wrapping::ENTRY,
     ]
 }
 
