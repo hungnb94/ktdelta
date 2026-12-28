@@ -1,3 +1,4 @@
+pub mod kdoc;
 mod kind;
 pub mod lexer;
 
