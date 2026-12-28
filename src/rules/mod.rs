@@ -55,12 +55,15 @@ mod spacing_between_declarations_with_annotations;
 mod spacing_between_declarations_with_comments;
 mod spacing_between_function_name_and_opening_parenthesis;
 mod square_brackets_spacing;
+mod statement_wrapping;
 mod string_template;
 mod then_spacing;
+mod try_catch_finally_spacing;
 mod type_argument_list_spacing;
 mod type_parameter_list_spacing;
 mod unary_op_spacing;
 mod unnecessary_parentheses_before_trailing_lambda;
+mod when_entry_bracing;
 
 /// Every implemented rule, in no particular order.
 pub fn registry() -> &'static [RuleEntry] {
@@ -116,12 +119,15 @@ pub fn registry() -> &'static [RuleEntry] {
         spacing_between_declarations_with_comments::ENTRY,
         spacing_between_function_name_and_opening_parenthesis::ENTRY,
         square_brackets_spacing::ENTRY,
+        statement_wrapping::ENTRY,
         string_template::ENTRY,
         then_spacing::ENTRY,
+        try_catch_finally_spacing::ENTRY,
         type_argument_list_spacing::ENTRY,
         type_parameter_list_spacing::ENTRY,
         unary_op_spacing::ENTRY,
         unnecessary_parentheses_before_trailing_lambda::ENTRY,
+        when_entry_bracing::ENTRY,
     ]
 }
 
