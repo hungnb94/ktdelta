@@ -15,6 +15,8 @@ mod final_newline;
 mod fun_keyword_spacing;
 mod function_type_modifier_spacing;
 mod function_type_reference_spacing;
+mod import_layout;
+mod import_ordering;
 mod keyword_spacing;
 mod ktlint_suppression;
 mod modifier_order;
@@ -58,6 +60,7 @@ pub fn registry() -> &'static [RuleEntry] {
         fun_keyword_spacing::ENTRY,
         function_type_modifier_spacing::ENTRY,
         function_type_reference_spacing::ENTRY,
+        import_ordering::ENTRY,
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
         modifier_order::ENTRY,
