@@ -57,3 +57,12 @@ fn empty_header_nodes_are_always_present() {
         "FILE(PACKAGE_DIRECTIVE IMPORT_LIST)"
     );
 }
+
+#[test]
+fn file_annotation() {
+    assert_eq!(
+        first("@file:JvmName\n", SyntaxKind::FILE_ANNOTATION_LIST),
+        "FILE_ANNOTATION_LIST(ANNOTATION_ENTRY(AT ANNOTATION_TARGET(FILE_KEYWORD) COLON \
+         CONSTRUCTOR_CALLEE(TYPE_REFERENCE(USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER))))))"
+    );
+}

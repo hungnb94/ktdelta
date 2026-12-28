@@ -5,11 +5,22 @@ use crate::syntax::SyntaxKind::*;
 use super::Parser;
 
 pub(super) fn file(p: &mut Parser<'_>) {
+    if at_file_annotation(p) {
+        let list = p.start();
+        while at_file_annotation(p) {
+            p.annotation();
+        }
+        p.done(list, FILE_ANNOTATION_LIST);
+    }
     package_directive(p);
     import_list(p);
     if !p.eof() {
         p.fail("expecting a top level declaration");
     }
+}
+
+fn at_file_annotation(p: &Parser<'_>) -> bool {
+    p.at(AT) && p.nth_soft(1) == Some(FILE_KEYWORD)
 }
 
 fn package_directive(p: &mut Parser<'_>) {

@@ -499,6 +499,7 @@ impl Lexer<'_> {
             (">=", GTEQ),
             ("&&", ANDAND),
             ("||", OROR),
+            ("&", AND),
             ("?.", SAFE_ACCESS),
             ("?:", ELVIS),
             ("::", COLONCOLON),

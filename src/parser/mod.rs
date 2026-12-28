@@ -4,6 +4,8 @@
 mod binders;
 mod builder;
 mod file;
+mod modifiers;
+mod types;
 
 
 use crate::syntax::SyntaxKind::{self, *};
