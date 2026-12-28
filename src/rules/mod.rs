@@ -41,6 +41,7 @@ mod no_unit_return;
 mod no_unused_imports;
 mod nullable_type_spacing;
 mod op_spacing;
+mod parameter_list_spacing;
 mod paren_spacing;
 mod range_spacing;
 mod spacing_around_angle_brackets;
@@ -49,6 +50,8 @@ mod spacing_between_declarations_with_comments;
 mod spacing_between_function_name_and_opening_parenthesis;
 mod square_brackets_spacing;
 mod then_spacing;
+mod type_argument_list_spacing;
+mod type_parameter_list_spacing;
 mod unary_op_spacing;
 
 /// Every implemented rule, in no particular order.
@@ -92,6 +95,7 @@ pub fn registry() -> &'static [RuleEntry] {
         no_unused_imports::ENTRY,
         nullable_type_spacing::ENTRY,
         op_spacing::ENTRY,
+        parameter_list_spacing::ENTRY,
         paren_spacing::ENTRY,
         range_spacing::ENTRY,
         spacing_around_angle_brackets::ENTRY,
@@ -100,6 +104,8 @@ pub fn registry() -> &'static [RuleEntry] {
         spacing_between_function_name_and_opening_parenthesis::ENTRY,
         square_brackets_spacing::ENTRY,
         then_spacing::ENTRY,
+        type_argument_list_spacing::ENTRY,
+        type_parameter_list_spacing::ENTRY,
         unary_op_spacing::ENTRY,
     ]
 }
