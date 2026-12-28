@@ -26,6 +26,7 @@ mod final_newline;
 mod fun_keyword_spacing;
 mod function_expression_body;
 mod function_return_type_spacing;
+mod function_signature;
 mod function_start_of_body_spacing;
 mod function_type_modifier_spacing;
 mod function_type_reference_spacing;
@@ -108,6 +109,7 @@ pub fn registry() -> &'static [RuleEntry] {
         fun_keyword_spacing::ENTRY,
         function_expression_body::ENTRY,
         function_return_type_spacing::ENTRY,
+        function_signature::ENTRY,
         function_start_of_body_spacing::ENTRY,
         function_type_modifier_spacing::ENTRY,
         function_type_reference_spacing::ENTRY,
