@@ -51,6 +51,7 @@ mod no_empty_first_line_in_method_block;
 mod no_line_break_after_else;
 mod no_line_break_before_assignment;
 mod no_multi_spaces;
+mod no_semi;
 mod no_single_line_block_comment;
 mod no_trailing_spaces;
 mod no_unit_return;
@@ -71,6 +72,7 @@ mod square_brackets_spacing;
 mod statement_wrapping;
 mod string_template;
 mod then_spacing;
+mod trailing_comma_on_call_site;
 mod try_catch_finally_spacing;
 mod type_argument_list_spacing;
 mod type_parameter_list_spacing;
@@ -127,6 +129,7 @@ pub fn registry() -> &'static [RuleEntry] {
         no_line_break_after_else::ENTRY,
         no_line_break_before_assignment::ENTRY,
         no_multi_spaces::ENTRY,
+        no_semi::ENTRY,
         no_single_line_block_comment::ENTRY,
         no_trailing_spaces::ENTRY,
         no_unit_return::ENTRY,
@@ -147,6 +150,7 @@ pub fn registry() -> &'static [RuleEntry] {
         statement_wrapping::ENTRY,
         string_template::ENTRY,
         then_spacing::ENTRY,
+        trailing_comma_on_call_site::ENTRY,
         try_catch_finally_spacing::ENTRY,
         type_argument_list_spacing::ENTRY,
         type_parameter_list_spacing::ENTRY,
