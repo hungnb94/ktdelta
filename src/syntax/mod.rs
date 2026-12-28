@@ -1,3 +1,5 @@
+mod ext;
+mod indent_config;
 mod journal;
 pub mod kdoc;
 mod kind;
@@ -5,6 +7,8 @@ pub mod lexer;
 mod tree;
 
 pub use kind::{KindSet, SyntaxKind, token_sets};
+pub use ext::utf16_len;
+pub use indent_config::{IndentConfig, IndentStyle};
 pub use journal::{Mark, TextChange};
 pub use tree::{NodeId, Tree, TreeBuilder};
 
