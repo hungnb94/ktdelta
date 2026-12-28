@@ -5,6 +5,7 @@ use crate::engine::RuleEntry;
 mod annotation_spacing;
 mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
+mod braces;
 mod chain_wrapping;
 mod colon_spacing;
 mod comma_spacing;
@@ -20,12 +21,16 @@ mod function_return_type_spacing;
 mod function_start_of_body_spacing;
 mod function_type_modifier_spacing;
 mod function_type_reference_spacing;
+mod if_else_bracing;
+mod if_else_wrapping;
 mod import_layout;
 mod import_ordering;
 mod kdoc_wrapping;
 mod keyword_spacing;
 mod ktlint_suppression;
 mod modifier_order;
+mod multiline_if_else;
+mod multiline_loop;
 mod no_blank_line_before_rbrace;
 mod no_blank_line_in_list;
 mod no_blank_lines_in_chained_method_calls;
@@ -78,11 +83,15 @@ pub fn registry() -> &'static [RuleEntry] {
         function_start_of_body_spacing::ENTRY,
         function_type_modifier_spacing::ENTRY,
         function_type_reference_spacing::ENTRY,
+        if_else_bracing::ENTRY,
+        if_else_wrapping::ENTRY,
         import_ordering::ENTRY,
         kdoc_wrapping::ENTRY,
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
         modifier_order::ENTRY,
+        multiline_if_else::ENTRY,
+        multiline_loop::ENTRY,
         no_blank_line_before_rbrace::ENTRY,
         no_blank_line_in_list::ENTRY,
         no_blank_lines_in_chained_method_calls::ENTRY,
