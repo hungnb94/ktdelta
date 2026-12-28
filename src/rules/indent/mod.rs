@@ -2,13 +2,15 @@
 
 mod context;
 mod declarations;
+mod expressions;
 
 use self::context::{ContextStack, Span};
+use self::expressions::normalized_indent;
 use crate::editorconfig::CodeStyle;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::token_sets::COMMENTS;
-use crate::syntax::{IndentConfig, NodeId, Tree};
+use crate::syntax::{IndentConfig, IndentStyle, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
     meta: RuleMeta::new("indent")
@@ -27,6 +29,8 @@ struct Indent {
     code_style: CodeStyle,
     config: IndentConfig,
     stack: ContextStack,
+    /// `ij_kotlin_indent_before_arrow_on_new_line`
+    indent_arrow: bool,
 }
 
 impl Indent {
@@ -102,6 +106,20 @@ impl Indent {
             PROPERTY_ACCESSOR | TYPEALIAS => self.visit_accessor(tree, node),
             LBRACKET => self.visit_bracket(tree, node),
             DESTRUCTURING_DECLARATION => self.visit_destructuring(tree, node),
+            IF => self.visit_if(tree, node),
+            LPAR if tree
+                .next_code_sibling(node)
+                .is_some_and(|n| tree.kind(n) == CONDITION) =>
+            {
+                self.visit_condition_parenthesis(tree, node);
+            }
+            BINARY_EXPRESSION => self.visit_binary(tree, node),
+            DOT_QUALIFIED_EXPRESSION | SAFE_ACCESS_EXPRESSION => self.visit_qualified(tree, node),
+            WHEN => self.visit_when(tree, node),
+            WHEN_ENTRY => self.visit_when_entry(tree, node),
+            FOR | WHILE => self.visit_loop(tree, node),
+            NULLABLE_TYPE => self.visit_nullable_type(tree, node),
+            TRY => self.visit_try(tree, node),
             _ => {}
         }
     }
@@ -141,16 +159,23 @@ impl Indent {
         }
         let text = tree.text(space).into_owned();
         let (lines, actual) = text.rsplit_once('\n').unwrap_or((text.as_str(), ""));
+        let normalized = normalized_indent(tree, &self.config, space, actual);
         let expected = self.expected_indent(tree, space);
-        if actual == expected {
+        if actual == normalized && normalized == expected {
             return;
         }
         let at = tree.start_offset(space) + text.len() - actual.len();
-        let message = format!(
-            "Unexpected indentation ({}) (should be {})",
-            actual.len(),
-            expected.len()
-        );
+        let message = if normalized != expected {
+            format!(
+                "Unexpected indentation ({}) (should be {})",
+                normalized.len(),
+                expected.len()
+            )
+        } else if self.config.style == IndentStyle::Space {
+            "Unexpected tab character(s)".to_string()
+        } else {
+            "Unexpected space character(s)".to_string()
+        };
         let new = format!("{lines}\n{expected}");
         let _ = cx.fix(at, message, |tree| tree.replace_text(space, &new));
     }
@@ -181,6 +206,7 @@ impl Rule for Indent {
         let config = cx.config();
         self.code_style = config.code_style;
         self.config = config.indent_config();
+        self.indent_arrow = config.indent_before_arrow_on_new_line;
         self.stack.clear();
     }
 
@@ -207,6 +233,12 @@ impl Rule for Indent {
         if tree.is_white_space_with_newline(node) {
             self.stack.activate();
             self.visit_new_line(node, cx);
+        } else if tree.kind(node) == LITERAL_STRING_TEMPLATE_ENTRY
+            && tree
+                .next_code_sibling(node)
+                .is_some_and(|n| tree.kind(n) == CLOSING_QUOTE)
+        {
+            self.visit_closing_quote(node, cx);
         } else {
             self.open_context(tree, node);
         }
