@@ -314,12 +314,16 @@ impl ClassSignature {
         let Some(&first_type) = super_types.first() else {
             return;
         };
-        if tree.kind(first_type) != SUPER_TYPE_CALL_ENTRY
-            && let Some(&call) = super_types
-                .iter()
-                .find(|&&n| tree.kind(n) == SUPER_TYPE_CALL_ENTRY)
-            && let Some(comma) = tree.prev_siblings(call).find(|&n| tree.kind(n) == COMMA)
-        {
+        let misplaced_call = super_types
+            .iter()
+            .copied()
+            .find(|&n| tree.kind(n) == SUPER_TYPE_CALL_ENTRY)
+            .filter(|_| tree.kind(first_type) != SUPER_TYPE_CALL_ENTRY)
+            .and_then(|call| {
+                let comma = tree.prev_siblings(call).find(|&n| tree.kind(n) == COMMA)?;
+                Some((call, comma))
+            });
+        if let Some((call, comma)) = misplaced_call {
             let at = tree.start_offset(call);
             let _ = cx.fix(at, "Super type call must be first super type", |tree| {
                 if let Some(space) = tree.prev_sibling(call).filter(|&n| tree.is_white_space(n)) {

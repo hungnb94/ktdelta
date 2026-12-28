@@ -191,10 +191,11 @@ impl FunctionLiteral {
 fn join_parameter_list(list: NodeId, cx: &mut RuleContext<'_>) {
     let tree = cx.tree();
     let after_comment = tree.prev_siblings(list).any(|n| tree.is_part_of_comment(n));
+    let space_before = tree
+        .prev_siblings(list)
+        .find(|&n| tree.is_white_space_with_newline(n));
     if !after_comment
-        && let Some(space) = tree
-            .prev_siblings(list)
-            .find(|&n| tree.is_white_space_with_newline(n))
+        && let Some(space) = space_before
     {
         let at = tree.start_offset(list);
         let _ = cx.fix(at, "No newline expected before parameter", |tree| {
@@ -202,11 +203,11 @@ fn join_parameter_list(list: NodeId, cx: &mut RuleContext<'_>) {
         });
     }
     let tree = cx.tree();
-    if let Some(space) = tree
+    let space_after = tree
         .next_siblings(list)
         .find(|&n| tree.is_white_space(n))
-        .filter(|&n| tree.is_white_space_with_newline(n))
-    {
+        .filter(|&n| tree.is_white_space_with_newline(n));
+    if let Some(space) = space_after {
         let at = tree.end_offset(list);
         let _ = cx.fix(at, "No newline expected after parameter", |tree| {
             tree.upsert_whitespace_after(space, " ");

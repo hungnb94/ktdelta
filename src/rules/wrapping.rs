@@ -275,7 +275,8 @@ impl Wrapping {
             if !wrapped {
                 continue;
             }
-            if let Some(previous) = tree.prev_siblings(child).find(|&n| !tree.is_white_space(n))
+            let previous = tree.prev_siblings(child).find(|&n| !tree.is_white_space(n));
+            if let Some(previous) = previous
                 && tree.kind(previous) == COMMA
                 && !tree.is_newline_space(tree.next_sibling(previous))
             {
@@ -387,7 +388,8 @@ impl Wrapping {
             newline_after(arrow, &self.indent, cx);
         }
         let tree = cx.tree();
-        if let Some(close) = tree.next_siblings(arrow).find(|&n| tree.kind(n) == RBRACE)
+        let close = tree.next_siblings(arrow).find(|&n| tree.kind(n) == RBRACE);
+        if let Some(close) = close
             && !tree.is_newline_space(tree.prev_leaf(close))
         {
             let text = tree.indent(arrow);
