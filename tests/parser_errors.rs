@@ -22,7 +22,7 @@ fn broken_files_are_errors() {
         "/* open",
         "/* /* */",
         "val a = 'x",
-        "val a = 1 val b = 2",
+        "fun f() { a() b() }",
         "val a = ¤",
         "fun f() { if }",
         "val a = b +",
