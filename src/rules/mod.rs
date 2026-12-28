@@ -3,6 +3,7 @@
 use crate::engine::RuleEntry;
 
 mod annotation_spacing;
+mod binary_expression_wrapping;
 mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
 mod braces;
@@ -18,6 +19,7 @@ mod curly_spacing;
 mod dot_spacing;
 mod double_colon_spacing;
 mod enum_wrapping;
+mod expression_operand_wrapping;
 mod final_newline;
 mod fun_keyword_spacing;
 mod function_expression_body;
@@ -34,6 +36,7 @@ mod keyword_spacing;
 mod ktlint_suppression;
 mod line_wrapping;
 mod modifier_order;
+mod multiline_expression_wrapping;
 mod multiline_if_else;
 mod multiline_loop;
 mod no_blank_line_before_rbrace;
@@ -77,6 +80,7 @@ mod when_entry_bracing;
 pub fn registry() -> &'static [RuleEntry] {
     &[
         annotation_spacing::ENTRY,
+        binary_expression_wrapping::ENTRY,
         blank_line_before_declaration::ENTRY,
         blank_line_between_when_conditions::ENTRY,
         chain_wrapping::ENTRY,
@@ -90,6 +94,7 @@ pub fn registry() -> &'static [RuleEntry] {
         dot_spacing::ENTRY,
         double_colon_spacing::ENTRY,
         enum_wrapping::ENTRY,
+        expression_operand_wrapping::ENTRY,
         final_newline::ENTRY,
         fun_keyword_spacing::ENTRY,
         function_expression_body::ENTRY,
@@ -104,6 +109,7 @@ pub fn registry() -> &'static [RuleEntry] {
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
         modifier_order::ENTRY,
+        multiline_expression_wrapping::ENTRY,
         multiline_if_else::ENTRY,
         multiline_loop::ENTRY,
         no_blank_line_before_rbrace::ENTRY,
