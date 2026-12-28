@@ -92,13 +92,14 @@ fn remove_newline_space(tree: &mut Tree, node: Option<NodeId>) {
 /// Removes an import made redundant by the import of its parent.
 fn remove_static_import(tree: &mut Tree, import: NodeId) {
     let parent = tree.parent(import);
-    if parent.and_then(|p| tree.first_child(p)) == Some(import) {
-        remove_newline_space(tree, tree.next_sibling(import));
+    let neighbour = if parent.and_then(|p| tree.first_child(p)) == Some(import) {
+        tree.next_sibling(import)
     } else if parent.and_then(|p| tree.last_child(p)) == Some(import) {
-        remove_newline_space(tree, tree.prev_sibling(import));
+        tree.prev_sibling(import)
     } else {
-        remove_newline_space(tree, tree.next_leaf(tree.last_leaf_or_self(import)));
-    }
+        tree.next_leaf(tree.last_leaf_or_self(import))
+    };
+    remove_newline_space(tree, neighbour);
     tree.remove(import);
 }
 

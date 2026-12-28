@@ -116,12 +116,12 @@ impl Tree {
 
     /// The siblings after `node`, nearest first.
     pub fn next_siblings(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
-        std::iter::successors(self.next_sibling(node), |&n| self.next_sibling(n))
+        std::iter::successors(self.next_sibling(node), move |&n| self.next_sibling(n))
     }
 
     /// The siblings before `node`, nearest first.
     pub fn prev_siblings(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
-        std::iter::successors(self.prev_sibling(node), |&n| self.prev_sibling(n))
+        std::iter::successors(self.prev_sibling(node), move |&n| self.prev_sibling(n))
     }
 
     pub fn parent_kind(&self, node: NodeId) -> Option<SyntaxKind> {
@@ -228,12 +228,12 @@ impl Tree {
     }
 
     pub fn prev_code_sibling(&self, node: NodeId) -> Option<NodeId> {
-        std::iter::successors(self.prev_sibling(node), |&n| self.prev_sibling(n))
+        std::iter::successors(self.prev_sibling(node), move |&n| self.prev_sibling(n))
             .find(|&n| self.is_code(n))
     }
 
     pub fn next_code_sibling(&self, node: NodeId) -> Option<NodeId> {
-        std::iter::successors(self.next_sibling(node), |&n| self.next_sibling(n))
+        std::iter::successors(self.next_sibling(node), move |&n| self.next_sibling(n))
             .find(|&n| self.is_code(n))
     }
 

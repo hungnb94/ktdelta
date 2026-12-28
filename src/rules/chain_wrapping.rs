@@ -6,7 +6,7 @@ use crate::syntax::{KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
     meta: RuleMeta::new("chain-wrapping"),
-    create: || Box::new(ChainWrapping::default()),
+    create: || Box::new(ChainWrapping),
 };
 
 /// Tokens that may not end a line.

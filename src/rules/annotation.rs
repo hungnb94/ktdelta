@@ -136,7 +136,7 @@ impl Annotation {
             if after_class_parameters || tree.is_white_space_with_newline(previous) {
                 continue;
             }
-            let before = tree.text(previous);
+            let before = tree.text(previous).into_owned();
             let lines = before.rfind('\n').map_or("", |at| &before[..at]);
             let text = format!("{lines}{expected}");
             let at = tree.start_offset(previous);
