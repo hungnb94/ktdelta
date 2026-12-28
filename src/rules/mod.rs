@@ -73,6 +73,7 @@ mod statement_wrapping;
 mod string_template;
 mod then_spacing;
 mod trailing_comma_on_call_site;
+mod trailing_comma_on_declaration_site;
 mod try_catch_finally_spacing;
 mod type_argument_list_spacing;
 mod type_parameter_list_spacing;
@@ -151,6 +152,7 @@ pub fn registry() -> &'static [RuleEntry] {
         string_template::ENTRY,
         then_spacing::ENTRY,
         trailing_comma_on_call_site::ENTRY,
+        trailing_comma_on_declaration_site::ENTRY,
         try_catch_finally_spacing::ENTRY,
         type_argument_list_spacing::ENTRY,
         type_parameter_list_spacing::ENTRY,
