@@ -40,6 +40,7 @@ mod tests {
         assert_eq!(tree.start_offset(last), 4);
         assert_eq!(tree.next_leaf(binary), Some(first));
         assert_eq!(tree.prev_leaf(first), None);
+        assert_eq!(tree.prev_leaf(binary), None);
         assert!(tree.summary(tree.root()).contains(EQ));
         assert_eq!(tree.descendants(tree.root()).count(), 8);
         let space = tree.prev_leaf(last).unwrap();

@@ -178,9 +178,6 @@ impl Tree {
     }
 
     fn prev_leaf_any(&self, node: NodeId) -> Option<NodeId> {
-        if !self.is_leaf(node) {
-            return Some(self.last_leaf_or_self(node));
-        }
         let mut current = node;
         loop {
             if let Some(prev) = self.prev_sibling(current) {
@@ -197,8 +194,8 @@ impl Tree {
             .find(|&n| self.text_len(n) > 0)
     }
 
-    /// The previous non-empty leaf. For a composite node this is its own last
-    /// leaf, as in ktlint.
+    /// The previous non-empty leaf, which lies before the whole node even for
+    /// a composite one, as in ktlint.
     pub fn prev_leaf(&self, node: NodeId) -> Option<NodeId> {
         std::iter::successors(self.prev_leaf_any(node), |&n| self.prev_leaf_any(n))
             .find(|&n| self.text_len(n) > 0)
