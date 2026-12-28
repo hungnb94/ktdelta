@@ -108,6 +108,7 @@ impl Parser<'_> {
             }
             _ if self.at_soft(INIT_KEYWORD) => {
                 self.bump_as(INIT_KEYWORD);
+                self.block();
                 CLASS_INITIALIZER
             }
             _ => {
@@ -370,6 +371,15 @@ impl Parser<'_> {
             self.type_reference();
         }
         self.type_constraints();
+        self.function_body();
+    }
+
+    pub(super) fn function_body(&mut self) {
+        if self.at(LBRACE) {
+            self.block();
+        } else if self.eat(EQ) {
+            self.expression();
+        }
     }
 
     fn property_rest(&mut self, local: bool) -> SyntaxKind {
@@ -403,6 +413,7 @@ impl Parser<'_> {
             return DESTRUCTURING_DECLARATION;
         }
         if !local {
+            self.accessors();
             self.eat(SEMICOLON);
         }
         PROPERTY
@@ -425,6 +436,53 @@ impl Parser<'_> {
             }
             p.expect(RPAR, "')'");
         });
+    }
+
+    fn at_accessor(&self) -> bool {
+        let mut n = usize::from(self.nth(0) == SEMICOLON);
+        loop {
+            if self.nth(n) == AT {
+                match self.after_annotation(n) {
+                    Some(after) => n = after,
+                    None => return false,
+                }
+            } else if self.nth_modifier(n).is_some() {
+                n += 1;
+            } else {
+                break;
+            }
+        }
+        matches!(self.nth_soft(n), Some(GET_KEYWORD | SET_KEYWORD))
+            && (self.nth(n + 1) == LPAR
+                || self.nth_newline_before(n + 1)
+                || matches!(self.nth(n + 1), SEMICOLON | RBRACE | EOF))
+    }
+
+    fn accessors(&mut self) {
+        while self.at_accessor() {
+            self.eat(SEMICOLON);
+            let accessor = self.start();
+            self.modifiers();
+            let setter = self.at_soft(SET_KEYWORD);
+            self.bump_as(if setter { SET_KEYWORD } else { GET_KEYWORD });
+            if self.at(LPAR) {
+                self.bump();
+                self.with_newlines(false, |p| {
+                    if setter && !p.at(RPAR) {
+                        let list = p.start();
+                        p.value_parameter();
+                        p.eat(COMMA);
+                        p.done(list, VALUE_PARAMETER_LIST);
+                    }
+                    p.expect(RPAR, "')'");
+                });
+                if self.eat(COLON) {
+                    self.type_reference();
+                }
+                self.function_body();
+            }
+            self.done(accessor, PROPERTY_ACCESSOR);
+        }
     }
 
     fn type_alias_rest(&mut self, local: bool) {
@@ -454,6 +512,9 @@ impl Parser<'_> {
             self.done(reference, CONSTRUCTOR_DELEGATION_REFERENCE);
             self.value_arguments();
             self.done(call, CONSTRUCTOR_DELEGATION_CALL);
+        }
+        if self.at(LBRACE) {
+            self.block();
         }
     }
 }

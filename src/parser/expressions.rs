@@ -329,6 +329,21 @@ impl Parser<'_> {
                 let marker = self.start();
                 self.reference_suffix(marker)
             }
+            NULL_KEYWORD | TRUE_KEYWORD | FALSE_KEYWORD | INTEGER_LITERAL | FLOAT_LITERAL
+            | CHARACTER_LITERAL => self.constant(),
+            OPEN_QUOTE | INTERPOLATION_PREFIX => self.string_template(),
+            THIS_KEYWORD => self.this_expression(),
+            SUPER_KEYWORD => self.super_expression(),
+            IF_KEYWORD => self.if_expression(),
+            WHEN_KEYWORD => self.when_expression(),
+            TRY_KEYWORD => self.try_expression(),
+            FOR_KEYWORD => self.for_loop(),
+            WHILE_KEYWORD => self.while_loop(),
+            DO_KEYWORD => self.do_while_loop(),
+            THROW_KEYWORD | RETURN_KEYWORD | BREAK_KEYWORD | CONTINUE_KEYWORD => self.jump(),
+            LBRACE => self.lambda(),
+            FUN_KEYWORD => self.anonymous_function(),
+            OBJECT_KEYWORD => self.object_literal(),
             _ => {
                 self.fail("expecting an expression");
                 return None;
@@ -336,9 +351,4 @@ impl Parser<'_> {
         })
     }
 
-    fn at_lambda(&self) -> bool {
-        false
-    }
-
-    fn lambda_argument(&mut self) {}
 }

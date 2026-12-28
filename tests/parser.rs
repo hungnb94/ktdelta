@@ -117,3 +117,26 @@ fn precedence_and_suffixes() {
     parsed("val a = x as? Y ?: z[0]!!\nval b = i < n && j > 0\nval c = A::class to ::d\n");
     parsed("val a = b\n    ?: c\n    .d\nval e by lazy\n");
 }
+
+#[test]
+fn control_flow() {
+    parsed(
+        "fun f(x: Any) {\n    if (x is A) return else g()\n    when (val y = x) {\n        \
+         is B, !in c -> {}\n        1 if y -> if (y) z\n        else -> Unit\n    }\n    \
+         for ((a, b) in m) loop@ while (true) break@loop\n    do { i++ } while (i < 2)\n    \
+         try {\n    } catch (e: E) {\n    } finally {\n    }\n}\n",
+    );
+}
+
+#[test]
+fn lambdas_objects_and_strings() {
+    assert_eq!(
+        first("val a = f { x -> x }", SyntaxKind::CALL_EXPRESSION),
+        "CALL_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) LAMBDA_ARGUMENT(LAMBDA_EXPRESSION(\
+         FUNCTION_LITERAL(LBRACE VALUE_PARAMETER_LIST(VALUE_PARAMETER(IDENTIFIER)) ARROW \
+         BLOCK(REFERENCE_EXPRESSION(IDENTIFIER)) RBRACE))))"
+    );
+    parsed("val o = object : A by b, C() {}\nval f = fun Int.(x: Int): Int = this@f + x\n");
+    parsed("val s = \"a\\n$b ${c.d(\"$this\")}\"\nval t = \"\"\"\n  $x\n\"\"\"\n");
+    parsed("val x: Int\n    get() = field\n    private set\nfun g() = listOf(1).map(::h) {}\n");
+}
