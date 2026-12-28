@@ -16,7 +16,9 @@ fn fix_expression_body(function: NodeId, cx: &mut RuleContext<'_>) {
     let Some(assignment) = tree.child_of_kind(function, EQ) else {
         return;
     };
-    let before = tree.prev_leaf(assignment).filter(|&n| tree.is_white_space(n));
+    let before = tree
+        .prev_leaf(assignment)
+        .filter(|&n| tree.is_white_space(n));
     match before {
         None => {
             let at = tree.start_offset(assignment);
@@ -34,9 +36,10 @@ fn fix_expression_body(function: NodeId, cx: &mut RuleContext<'_>) {
         Some(_) => {}
     }
     let tree = cx.tree();
-    let after = tree.next_leaf(assignment).filter(|&n| tree.is_white_space(n));
-    let correct = after
-        .is_some_and(|n| tree.text(n) == " " || tree.is_white_space_with_newline(n));
+    let after = tree
+        .next_leaf(assignment)
+        .filter(|&n| tree.is_white_space(n));
+    let correct = after.is_some_and(|n| tree.text(n) == " " || tree.is_white_space_with_newline(n));
     if !correct {
         let at = tree.start_offset(assignment);
         let message =

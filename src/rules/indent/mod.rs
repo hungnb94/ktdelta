@@ -14,12 +14,16 @@ use crate::syntax::{IndentConfig, IndentStyle, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
     meta: RuleMeta::new("indent")
-        .run_after(const { &[
-            RunAfter::regardless("class-signature"),
-            RunAfter::regardless("function-signature"),
-            RunAfter::regardless("trailing-comma-on-call-site"),
-            RunAfter::regardless("trailing-comma-on-declaration-site"),
-        ] })
+        .run_after(
+            const {
+                &[
+                    RunAfter::regardless("class-signature"),
+                    RunAfter::regardless("function-signature"),
+                    RunAfter::regardless("trailing-comma-on-call-site"),
+                    RunAfter::regardless("trailing-comma-on-declaration-site"),
+                ]
+            },
+        )
         .run_as_late_as_possible(),
     create: || Box::new(Indent::default()),
 };
@@ -43,7 +47,9 @@ impl Indent {
                 .next_code_sibling(node)
                 .is_some_and(|n| tree.kind(n) == SUPER_TYPE_LIST);
         match kind {
-            CONTEXT_RECEIVER_LIST | LONG_STRING_TEMPLATE_ENTRY | STRING_TEMPLATE
+            CONTEXT_RECEIVER_LIST
+            | LONG_STRING_TEMPLATE_ENTRY
+            | STRING_TEMPLATE
             | VALUE_ARGUMENT_LIST => {
                 self.open(tree, Span::from(node).last(""));
             }
@@ -197,8 +203,7 @@ fn ignores_indent(tree: &Tree, space: NodeId) -> bool {
         return true;
     }
     tree.is_part_of_any(next, &COMMENTS)
-        && (ends_in_newline
-            || (tree.kind(next) == BLOCK_COMMENT && tree.text_contains(next, '\n')))
+        && (ends_in_newline || (tree.kind(next) == BLOCK_COMMENT && tree.text_contains(next, '\n')))
 }
 
 impl Rule for Indent {
@@ -223,10 +228,7 @@ impl Rule for Indent {
                 let at = tree.start_offset(node);
                 let _ = cx.fix(at, "Unexpected indentation", |tree| tree.remove(space));
             }
-            let span = Span::from(node)
-                .node_indent("")
-                .child("")
-                .activated();
+            let span = Span::from(node).node_indent("").child("").activated();
             self.open(cx.tree(), span);
         }
         let tree = cx.tree();

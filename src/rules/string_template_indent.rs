@@ -121,10 +121,15 @@ impl StringTemplateIndent {
     /// The indent of the line of the opening quotes, one level deeper when they
     /// do not start it.
     fn margin(&self, tree: &Tree, template: NodeId) -> String {
-        let line_break =
-            tree.prev_leaf_where(template, |n| tree.is_white_space_with_newline(n));
+        let line_break = tree.prev_leaf_where(template, |n| tree.is_white_space_with_newline(n));
         let text = line_break
-            .map(|n| tree.text(n).rsplit('\n').next().unwrap_or_default().to_string())
+            .map(|n| {
+                tree.text(n)
+                    .rsplit('\n')
+                    .next()
+                    .unwrap_or_default()
+                    .to_string()
+            })
             .unwrap_or_default();
         if tree.prev_leaf(template) == line_break {
             text
@@ -198,9 +203,8 @@ impl StringTemplateIndent {
         let is_quote = tree.kind(child) == CLOSING_QUOTE;
         if let Some(position) = current.find(wrong) {
             let at = tree.start_offset(child) + position;
-            let message = format!(
-                "Unexpected '{description}' character(s) in margin of multiline string"
-            );
+            let message =
+                format!("Unexpected '{description}' character(s) in margin of multiline string");
             let _ = cx.fix(at, message, |tree| tree.replace_text(first, &replacement));
         } else if current != expected {
             let at = tree.start_offset(child) + current.len();

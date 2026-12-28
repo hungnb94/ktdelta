@@ -9,7 +9,9 @@ use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
-    meta: RuleMeta::new("no-unused-imports").only_when_enabled_explicitly().ignores_suppressions(),
+    meta: RuleMeta::new("no-unused-imports")
+        .only_when_enabled_explicitly()
+        .ignores_suppressions(),
     create: || Box::new(NoUnusedImports::default()),
 };
 
@@ -139,7 +141,11 @@ impl NoUnusedImports {
     /// Notes `Parent.member(` calls whose parent and member are both imported.
     fn note_static_call(&mut self, tree: &Tree, node: NodeId) {
         let text = tree.text(node);
-        if !text.rsplit('.').next().is_some_and(|last| last.contains('(')) {
+        if !text
+            .rsplit('.')
+            .next()
+            .is_some_and(|last| last.contains('('))
+        {
             return;
         }
         let call = before_last_parenthesis(&text);
@@ -179,7 +185,10 @@ impl NoUnusedImports {
             None if path.all_under => return false,
             None => path.name.rsplit('.').next().unwrap_or(&path.name),
         };
-        let valid = self.imports.iter().any(|(other, _)| other.path().contains(&full));
+        let valid = self
+            .imports
+            .iter()
+            .any(|(other, _)| other.path().contains(&full));
         (!self.references.contains(name) || !valid)
             && !OPERATORS.contains(&name)
             && !is_component(name)
@@ -208,7 +217,10 @@ impl Rule for NoUnusedImports {
                 self.package = tree
                     .children(node)
                     .find(|&n| {
-                        matches!(tree.kind(n), DOT_QUALIFIED_EXPRESSION | REFERENCE_EXPRESSION)
+                        matches!(
+                            tree.kind(n),
+                            DOT_QUALIFIED_EXPRESSION | REFERENCE_EXPRESSION
+                        )
                     })
                     .map(|n| import_layout::qualified_name(tree, n))
                     .unwrap_or_default();
@@ -262,7 +274,10 @@ impl Rule for NoUnusedImports {
                 .filter(|(path, _)| {
                     let path = path.path();
                     path.ends_with(&suffix)
-                        && !self.direct.iter().any(|name| path.ends_with(&format!(".{name}")))
+                        && !self
+                            .direct
+                            .iter()
+                            .any(|name| path.ends_with(&format!(".{name}")))
                 })
                 .map(|&(_, import)| import)
                 .collect();
@@ -284,7 +299,9 @@ impl Rule for NoUnusedImports {
             .collect();
         for import in unused {
             let at = cx.tree().start_offset(import);
-            let _ = cx.fix(at, "Unused import", |tree| remove_unused_import(tree, import));
+            let _ = cx.fix(at, "Unused import", |tree| {
+                remove_unused_import(tree, import)
+            });
         }
     }
 }

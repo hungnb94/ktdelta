@@ -74,8 +74,8 @@ impl Config {
             Some(text) => text.parse().ok().filter(|&n| n > 0).unwrap_or(default),
             None => default,
         };
-        let style = value("ktlint_code_style")
-            .map_or_else(CodeStyle::default, |v| CodeStyle::parse(&v));
+        let style =
+            value("ktlint_code_style").map_or_else(CodeStyle::default, |v| CodeStyle::parse(&v));
         let android = style == CodeStyle::AndroidStudio;
         let official = style == CodeStyle::KtlintOfficial;
 

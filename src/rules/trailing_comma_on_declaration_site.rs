@@ -60,8 +60,8 @@ fn enum_end(tree: &Tree, class: NodeId, allow: bool) -> Option<NodeId> {
     if !allow && tree.kind(end) == RBRACE {
         return Some(end);
     }
-    let last_two_share_line = entries.len() >= 2
-        && !tree.has_newline_in_closed_range(entries[entries.len() - 2], last);
+    let last_two_share_line =
+        entries.len() >= 2 && !tree.has_newline_in_closed_range(entries[entries.len() - 2], last);
     (!last_two_share_line).then_some(end)
 }
 
@@ -142,9 +142,8 @@ impl TrailingCommaOnDeclarationSite {
             if add_newline && let Some(space) = before_arrow {
                 if tree.is_white_space(space) {
                     tree.replace_text(space, &indent);
-                } else if let Some(before) = tree
-                    .prev_code_leaf(closing)
-                    .and_then(|n| tree.next_leaf(n))
+                } else if let Some(before) =
+                    tree.prev_code_leaf(closing).and_then(|n| tree.next_leaf(n))
                 {
                     let new = tree.new_leaf(WHITE_SPACE, &indent);
                     tree.insert_before(before, new);
@@ -159,9 +158,8 @@ impl TrailingCommaOnDeclarationSite {
                 let semicolon = tree.new_leaf(SEMICOLON, ";");
                 tree.insert(entry, semicolon, None);
                 tree.remove(closing);
-            } else if let Some(before) = tree
-                .prev_code_leaf(closing)
-                .and_then(|n| tree.next_leaf(n))
+            } else if let Some(before) =
+                tree.prev_code_leaf(closing).and_then(|n| tree.next_leaf(n))
             {
                 tree.insert_before(before, comma);
             }

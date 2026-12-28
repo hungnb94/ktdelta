@@ -1,12 +1,13 @@
 //! ktlint's `no-single-line-block-comment`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::engine::RunAfter;
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
-    meta: RuleMeta::new("no-single-line-block-comment").official_code_style_only()
+    meta: RuleMeta::new("no-single-line-block-comment")
+        .official_code_style_only()
         .run_after(const { &[RunAfter::regardless("comment-wrapping")] }),
     create: || Box::new(NoSingleLineBlockComment),
 };
@@ -51,9 +52,13 @@ impl Rule for NoSingleLineBlockComment {
             return;
         }
         let at = tree.start_offset(node);
-        let _ = cx.fix(at, "Replace the block comment with an EOL comment", |tree| {
-            replace_with_eol_comment(tree, node);
-        });
+        let _ = cx.fix(
+            at,
+            "Replace the block comment with an EOL comment",
+            |tree| {
+                replace_with_eol_comment(tree, node);
+            },
+        );
     }
 }
 

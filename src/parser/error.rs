@@ -23,7 +23,10 @@ impl SyntaxError {
             .map_or(0, |newline| newline + 1);
         SyntaxError {
             line: before.iter().filter(|&&b| b == b'\n').count() + 1,
-            column: String::from_utf8_lossy(&before[line_start..]).chars().count() + 1,
+            column: String::from_utf8_lossy(&before[line_start..])
+                .chars()
+                .count()
+                + 1,
             message: message.to_string(),
         }
     }

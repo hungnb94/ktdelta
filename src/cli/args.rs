@@ -21,7 +21,10 @@ Exit codes: 0 clean or formatted, 1 violations found, 2 error.
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
-    Format { all: bool, paths: Vec<PathBuf> },
+    Format {
+        all: bool,
+        paths: Vec<PathBuf>,
+    },
     Check {
         all: bool,
         staged: bool,

@@ -1,7 +1,7 @@
 //! ktlint's `context-receiver-wrapping`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use super::context_wrapping::{Wording, parameter_list_of_type, wrap_list, wrap_type_arguments};
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};
 

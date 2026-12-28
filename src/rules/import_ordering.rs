@@ -1,7 +1,7 @@
 //! ktlint's `import-ordering`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use super::import_layout::{self, Entry, ImportPath};
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};
 

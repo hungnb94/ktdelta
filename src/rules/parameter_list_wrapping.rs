@@ -1,7 +1,7 @@
 //! ktlint's `parameter-list-wrapping`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::editorconfig::CodeStyle;
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree, utf16_len};
 
@@ -82,7 +82,9 @@ fn line_is_too_long(tree: &Tree, list: NodeId, max_line_length: usize) -> bool {
         .take_while(|&n| stop.is_none() || tree.prev_leaf(n) != stop)
         .map(|n| tree.text(n).into_owned())
         .collect();
-    let line = line.split_once('\n').map_or(line.as_str(), |(_, rest)| rest);
+    let line = line
+        .split_once('\n')
+        .map_or(line.as_str(), |(_, rest)| rest);
     utf16_len(line.split('\n').next().unwrap_or(line)) > max_line_length
 }
 
@@ -198,6 +200,9 @@ mod tests {
     #[test]
     fn wrapping_a_locked_line_is_skipped() {
         let source = "fun a(b: Int,\n      c: Int) = 1\n";
-        assert_eq!(format_line(ENTRY, source, 2).lines().next(), Some("fun a(b: Int,"));
+        assert_eq!(
+            format_line(ENTRY, source, 2).lines().next(),
+            Some("fun a(b: Int,")
+        );
     }
 }

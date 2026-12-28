@@ -55,9 +55,8 @@ fn space_before_sibling(
     cx: &RuleContext<'_>,
 ) -> Option<NodeId> {
     let tree = cx.tree();
-    tree.next_sibling(list).filter(|&space| {
-        tree.is_white_space(space) && tree.is_before_code_sibling(space, kind)
-    })
+    tree.next_sibling(list)
+        .filter(|&space| tree.is_white_space(space) && tree.is_before_code_sibling(space, kind))
 }
 
 fn space_before(list: NodeId, cx: &RuleContext<'_>) -> Option<NodeId> {

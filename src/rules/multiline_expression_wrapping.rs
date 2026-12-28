@@ -1,7 +1,7 @@
 //! ktlint's `multiline-expression-wrapping`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::editorconfig::BodyExpressionWrapping;
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 
@@ -127,7 +127,10 @@ impl Rule for MultilineExpressionWrapping {
             let right_side = tree.parent_kind(node) == Some(BINARY_EXPRESSION)
                 && tree.is_after_code_sibling(node, OPERATION_REFERENCE);
             !spread
-                && (!tree.parent_kind(node).is_some_and(|k| CHAINABLE.contains(k)) || right_side)
+                && (!tree
+                    .parent_kind(node)
+                    .is_some_and(|k| CHAINABLE.contains(k))
+                    || right_side)
         };
         if !applies
             || !spans_lines(tree, node)

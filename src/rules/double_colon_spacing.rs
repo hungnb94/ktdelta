@@ -60,7 +60,9 @@ impl Rule for DoubleColonSpacing {
             }
             (None, Some(next)) => {
                 let at = tree.start_offset(next);
-                let _ = cx.fix(at, "Unexpected spacing after \"::\"", |tree| tree.remove(next));
+                let _ = cx.fix(at, "Unexpected spacing after \"::\"", |tree| {
+                    tree.remove(next)
+                });
             }
             (None, None) => {}
         }

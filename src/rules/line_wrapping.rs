@@ -32,12 +32,16 @@ pub(super) fn newline_after(node: NodeId, indent: &IndentConfig, cx: &mut RuleCo
     let text = indent.child_indent_of(tree, node);
     let at = tree.start_offset(node) + 1;
     let message = format!("Missing newline after \"{}\"", tree.text(node));
-    let _ = cx.fix(at, message, |tree| tree.upsert_whitespace_after(node, &text));
+    let _ = cx.fix(at, message, |tree| {
+        tree.upsert_whitespace_after(node, &text)
+    });
 }
 
 pub(super) fn newline_before(node: NodeId, text: &str, cx: &mut RuleContext<'_>) {
     let tree = cx.tree();
     let at = tree.start_offset(node).saturating_sub(1);
     let message = format!("Missing newline before \"{}\"", tree.text(node));
-    let _ = cx.fix(at, message, |tree| tree.upsert_whitespace_before(node, text));
+    let _ = cx.fix(at, message, |tree| {
+        tree.upsert_whitespace_before(node, text)
+    });
 }

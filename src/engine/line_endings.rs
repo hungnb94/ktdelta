@@ -30,8 +30,8 @@ pub(super) fn normalize_changed(content: &str) -> String {
 
 /// The output of a whole file, with the terminator ktlint would choose.
 pub(super) fn terminate_all(formatted: &str, original: &str, end_of_line: EndOfLine) -> String {
-    let crlf = end_of_line == EndOfLine::CrLf
-        || (end_of_line != EndOfLine::Lf && original.contains('\r'));
+    let crlf =
+        end_of_line == EndOfLine::CrLf || (end_of_line != EndOfLine::Lf && original.contains('\r'));
     if crlf {
         formatted.replace('\n', "\r\n")
     } else {

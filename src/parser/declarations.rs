@@ -158,7 +158,8 @@ impl Parser<'_> {
 
     fn primary_constructor(&mut self) {
         let explicit = self.at_soft(CONSTRUCTOR_KEYWORD);
-        let modified = (self.at(AT) || self.nth_modifier(0).is_some()) && self.leads_to_constructor();
+        let modified =
+            (self.at(AT) || self.nth_modifier(0).is_some()) && self.leads_to_constructor();
         if !(explicit || modified || self.at(LPAR)) {
             return;
         }
@@ -317,7 +318,10 @@ impl Parser<'_> {
         let mut dot = None;
         for n in 0.. {
             let kind = self.nth(n);
-            if n > 0 && depth == 0 && self.nth_newline_before(n) && !matches!(kind, DOT | SAFE_ACCESS)
+            if n > 0
+                && depth == 0
+                && self.nth_newline_before(n)
+                && !matches!(kind, DOT | SAFE_ACCESS)
             {
                 break;
             }
@@ -391,10 +395,8 @@ impl Parser<'_> {
         if self.at(LT) {
             self.type_parameters();
         }
-        let destructuring = self.at(LPAR)
-            && !self
-                .matching(0)
-                .is_some_and(|end| self.nth(end + 1) == DOT);
+        let destructuring =
+            self.at(LPAR) && !self.matching(0).is_some_and(|end| self.nth(end + 1) == DOT);
         if destructuring {
             self.destructuring_entries();
         } else {

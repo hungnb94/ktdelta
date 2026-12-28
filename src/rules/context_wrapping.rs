@@ -118,7 +118,9 @@ pub(super) fn wrap_type_arguments(
 
 /// Whether `list` belongs to the type of a parameter in a parameter list.
 pub(super) fn parameter_list_of_type(tree: &Tree, list: NodeId) -> Option<NodeId> {
-    let function_type = tree.parent(list).filter(|&n| tree.kind(n) == FUNCTION_TYPE)?;
+    let function_type = tree
+        .parent(list)
+        .filter(|&n| tree.kind(n) == FUNCTION_TYPE)?;
     let reference = tree
         .parent(function_type)
         .filter(|&n| tree.kind(n) == TYPE_REFERENCE)?;

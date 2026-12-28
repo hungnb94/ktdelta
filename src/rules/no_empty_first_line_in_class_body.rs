@@ -44,6 +44,9 @@ mod tests {
     fn a_locked_blank_line_stays() {
         let source = "class A {\n\n    val a = 1\n}\n";
         assert_eq!(format_line(ENTRY, source, 3), source);
-        assert_eq!(format_line(ENTRY, source, 2), "class A {\n    val a = 1\n}\n");
+        assert_eq!(
+            format_line(ENTRY, source, 2),
+            "class A {\n    val a = 1\n}\n"
+        );
     }
 }

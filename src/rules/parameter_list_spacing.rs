@@ -57,8 +57,7 @@ fn type_does_not_fit(tree: &Tree, space: NodeId, max_line_length: usize) -> bool
     };
     let text = tree.text(space);
     let indent = utf16_len(text.rsplit('\n').next().unwrap_or(&text));
-    (code_line_length(tree, space) + 1 + code_line_length(tree, reference))
-        .saturating_sub(indent)
+    (code_line_length(tree, space) + 1 + code_line_length(tree, reference)).saturating_sub(indent)
         > max_line_length
 }
 
@@ -71,8 +70,8 @@ fn visit_modifier_space(space: NodeId, cx: &mut RuleContext<'_>) {
             Some(previous)
         }
     });
-    let own_line_annotation = tree.is_white_space_with_newline(space)
-        && tree.is_kind(preceding, ANNOTATION_ENTRY);
+    let own_line_annotation =
+        tree.is_white_space_with_newline(space) && tree.is_kind(preceding, ANNOTATION_ENTRY);
     if !own_line_annotation && tree.text(space) != " " {
         single_space(space, cx);
     }

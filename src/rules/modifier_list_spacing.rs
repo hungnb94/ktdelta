@@ -1,15 +1,19 @@
 //! ktlint's `modifier-list-spacing`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::engine::RunAfter;
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
-    meta: RuleMeta::new("modifier-list-spacing").run_after(const { &[
-        RunAfter::regardless("annotation"),
-        RunAfter::regardless("modifier-order"),
-    ] }),
+    meta: RuleMeta::new("modifier-list-spacing").run_after(
+        const {
+            &[
+                RunAfter::regardless("annotation"),
+                RunAfter::regardless("modifier-order"),
+            ]
+        },
+    ),
     create: || Box::new(ModifierListSpacing),
 };
 

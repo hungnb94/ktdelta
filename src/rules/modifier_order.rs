@@ -68,7 +68,10 @@ impl Rule for ModifierOrder {
             .into_iter()
             .chain(keywords.iter().map(String::as_str))
             .collect();
-        let message = format!("Incorrect modifier order (should be \"{}\")", shown.join(" "));
+        let message = format!(
+            "Incorrect modifier order (should be \"{}\")",
+            shown.join(" ")
+        );
         let at = tree.start_offset(list);
         let _ = cx.fix(at, message, |tree| {
             let slots: Vec<NodeId> = modifiers
@@ -94,7 +97,11 @@ mod tests {
     #[test]
     fn only_the_changed_line_is_fixed() {
         assert_eq!(
-            format_line(ENTRY, "lateinit private var a: Int\nlateinit private var b: Int\n", 2),
+            format_line(
+                ENTRY,
+                "lateinit private var a: Int\nlateinit private var b: Int\n",
+                2
+            ),
             "lateinit private var a: Int\nprivate lateinit var b: Int\n"
         );
     }

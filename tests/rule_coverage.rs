@@ -16,8 +16,8 @@ fn registered() -> BTreeSet<String> {
 
 #[test]
 fn the_readme_lists_every_registered_rule() {
-    let readme = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md"))
-        .unwrap();
+    let readme =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md")).unwrap();
     let section = readme
         .split("\n## Rules\n")
         .nth(1)

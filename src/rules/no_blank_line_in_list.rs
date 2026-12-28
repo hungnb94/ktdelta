@@ -20,7 +20,12 @@ const LISTS: KindSet = KindSet::new(&[
     VALUE_PARAMETER_LIST,
 ]);
 
-fn remove_blank_lines(node: NodeId, list: SyntaxKind, single_space: bool, cx: &mut RuleContext<'_>) {
+fn remove_blank_lines(
+    node: NodeId,
+    list: SyntaxKind,
+    single_space: bool,
+    cx: &mut RuleContext<'_>,
+) {
     let tree = cx.tree();
     let text = tree.text(node).into_owned();
     let lines: Vec<&str> = text.split('\n').collect();

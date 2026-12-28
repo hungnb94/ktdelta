@@ -106,9 +106,7 @@ impl ContextStack {
         let child = span.child.unwrap_or_else(|| unit.to_string());
         self.0.push(IndentContext {
             from: span.from,
-            to: span
-                .to
-                .unwrap_or_else(|| tree.last_leaf_or_self(span.from)),
+            to: span.to.unwrap_or_else(|| tree.last_leaf_or_self(span.from)),
             node_indent: span.node_indent.unwrap_or_else(|| self.current_indent()),
             first_child_indent: span.first.unwrap_or_else(|| child.clone()),
             last_child_indent: span.last.unwrap_or_else(|| child.clone()),

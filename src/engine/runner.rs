@@ -224,11 +224,7 @@ struct Run<'a> {
 }
 
 impl<'a> Run<'a> {
-    fn new(
-        config: &'a Config,
-        source: &str,
-        check_only: bool,
-    ) -> Result<Run<'a>, SyntaxError> {
+    fn new(config: &'a Config, source: &str, check_only: bool) -> Result<Run<'a>, SyntaxError> {
         Ok(Run {
             tree: parse(source)?,
             config,
@@ -346,7 +342,10 @@ mod tests {
 
     #[test]
     fn unchanged_content_is_returned_byte_for_byte() {
-        assert_eq!(format("\u{feff}val a = 1\r\n", None), "\u{feff}val a = 1\r\n");
+        assert_eq!(
+            format("\u{feff}val a = 1\r\n", None),
+            "\u{feff}val a = 1\r\n"
+        );
     }
 
     #[test]

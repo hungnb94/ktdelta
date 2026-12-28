@@ -295,9 +295,7 @@ fn suppression_target(tree: &Tree, node: NodeId, force_file: bool) -> NodeId {
             TYPE_ARGUMENT_LIST | TYPE_PARAMETER_LIST | VALUE_ARGUMENT_LIST | VALUE_PARAMETER_LIST
         ) && (kind == COMMA || kind == WHITE_SPACE || COMMENTS.contains(kind));
         target = match tree.next_code_sibling(target) {
-            Some(next) if ignorable => tree
-                .parent(tree.first_leaf_or_self(next))
-                .unwrap_or(parent),
+            Some(next) if ignorable => tree.parent(tree.first_leaf_or_self(next)).unwrap_or(parent),
             _ => parent,
         };
     }
@@ -374,12 +372,14 @@ fn existing_annotation(tree: &Tree, target: NodeId) -> Option<(NodeId, &'static 
         ANNOTATED_EXPRESSION => target,
         _ => tree.child_of_kind(target, MODIFIER_LIST)?,
     };
-    ["Suppress", "SuppressWarnings"].into_iter().find_map(|name| {
-        tree.children(holder)
-            .filter(|&n| annotation_name(tree, n) == Some(name))
-            .last()
-            .map(|entry| (entry, name))
-    })
+    ["Suppress", "SuppressWarnings"]
+        .into_iter()
+        .find_map(|name| {
+            tree.children(holder)
+                .filter(|&n| annotation_name(tree, n) == Some(name))
+                .last()
+                .map(|entry| (entry, name))
+        })
 }
 
 /// The suppressions of an annotation with their nodes.
@@ -490,7 +490,11 @@ struct KtlintSuppression;
 impl KtlintSuppression {
     fn qualify_annotation_id(&self, template: NodeId, cx: &mut RuleContext<'_>) {
         let tree = cx.tree();
-        if !tree.text(template).trim_start_matches('"').starts_with("ktlint:") {
+        if !tree
+            .text(template)
+            .trim_start_matches('"')
+            .starts_with("ktlint:")
+        {
             return;
         }
         let in_annotation = tree
@@ -609,7 +613,8 @@ mod tests {
 
     #[test]
     fn a_directive_on_a_locked_line_stays() {
-        let source = "val a = 1 // ktlint-disable max-line-length\n\nval b = 2 /* ktlint-enable */\n";
+        let source =
+            "val a = 1 // ktlint-disable max-line-length\n\nval b = 2 /* ktlint-enable */\n";
         assert_eq!(
             format_line(ENTRY, source, 3),
             "val a = 1 // ktlint-disable max-line-length\n\nval b = 2\n"
@@ -619,7 +624,10 @@ mod tests {
     #[test]
     fn suppression_ids_are_qualified() {
         assert_eq!(suppression_id("\"ktlint:foo\""), "\"ktlint:standard:foo\"");
-        assert_eq!(suppression_id("ktlint:experimental:foo"), "\"ktlint:standard:foo\"");
+        assert_eq!(
+            suppression_id("ktlint:experimental:foo"),
+            "\"ktlint:standard:foo\""
+        );
         assert_eq!(disabled_ids(""), [ALL_RULES_ID]);
         assert!(disabled_ids(" unknown-rule").is_empty());
     }

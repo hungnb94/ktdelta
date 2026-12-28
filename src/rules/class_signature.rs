@@ -7,10 +7,14 @@ use crate::syntax::{IndentConfig, KindSet, NodeId, Tree, utf16_len};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
     meta: RuleMeta::new("class-signature")
-        .run_after(const { &[
-            RunAfter::regardless("type-parameter-comment"),
-            RunAfter::regardless("value-parameter-comment"),
-        ] })
+        .run_after(
+            const {
+                &[
+                    RunAfter::regardless("type-parameter-comment"),
+                    RunAfter::regardless("value-parameter-comment"),
+                ]
+            },
+        )
         .run_as_late_as_possible(),
     create: || Box::new(ClassSignature::default()),
 };
@@ -289,9 +293,10 @@ impl ClassSignature {
                     tree.upsert_whitespace_before(close, &indent);
                 });
             }
-        } else if let Some(space) =
-            space.filter(|&n| tree.next_leaf(n).is_some_and(|next| tree.kind(next) == RPAR))
-        {
+        } else if let Some(space) = space.filter(|&n| {
+            tree.next_leaf(n)
+                .is_some_and(|next| tree.kind(next) == RPAR)
+        }) {
             if dry_run {
                 return -length_of(tree, Some(space));
             }

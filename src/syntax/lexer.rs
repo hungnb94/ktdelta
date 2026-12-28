@@ -200,7 +200,10 @@ impl Lexer<'_> {
     }
 
     fn run_length(&self, from: usize, byte: u8) -> usize {
-        self.bytes[from..].iter().take_while(|&&b| b == byte).count()
+        self.bytes[from..]
+            .iter()
+            .take_while(|&&b| b == byte)
+            .count()
     }
 
     fn string_part(&mut self, raw: bool, dollars: usize) {
@@ -263,8 +266,8 @@ impl Lexer<'_> {
         }
         let after = self.pos + count;
         let next = self.char_at(after);
-        let starts_entry = matches!(next, Some('{') | Some('`'))
-            || next.is_some_and(is_identifier_start);
+        let starts_entry =
+            matches!(next, Some('{') | Some('`')) || next.is_some_and(is_identifier_start);
         if !starts_entry {
             self.take(REGULAR_STRING_PART, count);
             return;
@@ -366,7 +369,8 @@ impl Lexer<'_> {
         let at = |i: usize| self.bytes.get(i).copied().unwrap_or(0);
         let mut end;
         let mut float = false;
-        let radix_prefix = self.peek(0) == b'0' && matches!(self.peek(1), b'x' | b'X' | b'b' | b'B');
+        let radix_prefix =
+            self.peek(0) == b'0' && matches!(self.peek(1), b'x' | b'X' | b'b' | b'B');
         if radix_prefix {
             end = self.digits_end(self.pos + 2, |b| b.is_ascii_hexdigit());
         } else {

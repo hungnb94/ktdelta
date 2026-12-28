@@ -30,9 +30,9 @@ fn visit_around(list: NodeId, cx: &mut RuleContext<'_>) {
         no_whitespace_expected(space, cx);
     }
     let tree = cx.tree();
-    let before_lambda = tree.find_parent(list, CALL_EXPRESSION).is_some_and(|call| {
-        tree.child_of_kind(call, LAMBDA_ARGUMENT).is_some()
-    });
+    let before_lambda = tree
+        .find_parent(list, CALL_EXPRESSION)
+        .is_some_and(|call| tree.child_of_kind(call, LAMBDA_ARGUMENT).is_some());
     if tree.is_part_of(list, TYPE_REFERENCE) || before_lambda {
         return;
     }
@@ -97,7 +97,11 @@ mod tests {
     #[test]
     fn only_the_changed_line_is_fixed() {
         assert_eq!(
-            format_line(ENTRY, "val a = listOf <Int >()\nval b = listOf <Int >()\n", 2),
+            format_line(
+                ENTRY,
+                "val a = listOf <Int >()\nval b = listOf <Int >()\n",
+                2
+            ),
             "val a = listOf <Int >()\nval b = listOf<Int>()\n"
         );
     }

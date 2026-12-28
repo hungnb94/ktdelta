@@ -91,7 +91,9 @@ impl Rule for StringTemplate {
         });
         if followed && let Some(previous) = tree.prev_sibling(entry) {
             let at = tree.start_offset(previous) + 2;
-            let _ = cx.fix(at, "Redundant curly braces", |tree| remove_braces(tree, entry));
+            let _ = cx.fix(at, "Redundant curly braces", |tree| {
+                remove_braces(tree, entry)
+            });
         }
     }
 }

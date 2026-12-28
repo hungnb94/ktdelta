@@ -65,9 +65,8 @@ fn unexpected_space_after(tree: &Tree, node: NodeId) -> bool {
     }
     tree.next_leaf(node).is_some_and(|next| {
         let after = tree.next_leaf(next);
-        let before_comment = after.is_some_and(|n| {
-            matches!(tree.kind(n), EOL_COMMENT | BLOCK_COMMENT | KDOC_START)
-        });
+        let before_comment =
+            after.is_some_and(|n| matches!(tree.kind(n), EOL_COMMENT | BLOCK_COMMENT | KDOC_START));
         !before_comment
             && (tree.is_white_space_without_newline(next)
                 || (tree.is_white_space_with_newline(next) && tree.is_kind(after, RPAR)))

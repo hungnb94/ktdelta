@@ -1,7 +1,7 @@
 //! ktlint's `if-else-bracing`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use super::braces::{space_after_block, wrap_in_block};
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 

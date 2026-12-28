@@ -25,7 +25,9 @@ impl Rule for NoBlankLinesInChain {
         if let Some(rest) = text.split("\n\n").nth(1) {
             let new = format!("\n{rest}");
             let at = tree.start_offset(node) + 1;
-            let _ = cx.fix(at, "Needless blank line(s)", |tree| tree.replace_text(node, &new));
+            let _ = cx.fix(at, "Needless blank line(s)", |tree| {
+                tree.replace_text(node, &new)
+            });
         }
     }
 }

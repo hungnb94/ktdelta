@@ -53,9 +53,12 @@ pub(super) fn qualified_name(tree: &Tree, node: NodeId) -> String {
 }
 
 pub(super) fn import_path(tree: &Tree, directive: NodeId) -> Option<ImportPath> {
-    let name = tree
-        .children(directive)
-        .find(|&n| matches!(tree.kind(n), DOT_QUALIFIED_EXPRESSION | REFERENCE_EXPRESSION))?;
+    let name = tree.children(directive).find(|&n| {
+        matches!(
+            tree.kind(n),
+            DOT_QUALIFIED_EXPRESSION | REFERENCE_EXPRESSION
+        )
+    })?;
     Some(ImportPath {
         name: qualified_name(tree, name),
         all_under: tree.child_of_kind(directive, MUL).is_some(),
@@ -84,7 +87,11 @@ fn entry(text: &str) -> Entry {
         Entry::AllOtherAliases
     } else {
         Entry::Package {
-            name: text.strip_suffix(".*").unwrap_or(text).trim_end_matches('.').to_string(),
+            name: text
+                .strip_suffix(".*")
+                .unwrap_or(text)
+                .trim_end_matches('.')
+                .to_string(),
             with_subpackages,
             has_alias,
         }

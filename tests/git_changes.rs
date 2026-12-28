@@ -65,7 +65,10 @@ fn modified_and_added_lines_are_changes_and_the_index_is_not_written() {
     let index = fs::read(repository.path().join(".git/index")).unwrap();
     assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![2..=3]);
     assert_eq!(GitCli.file_changes(&file, true).unwrap(), Vec::new());
-    assert_eq!(fs::read(repository.path().join(".git/index")).unwrap(), index);
+    assert_eq!(
+        fs::read(repository.path().join(".git/index")).unwrap(),
+        index
+    );
 }
 
 #[test]

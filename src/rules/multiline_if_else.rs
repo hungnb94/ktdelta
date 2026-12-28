@@ -1,7 +1,7 @@
 //! ktlint's `multiline-if-else`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use super::braces::{space_after_block, wrap_in_block};
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};
 
@@ -27,7 +27,10 @@ impl Rule for MultilineIfElse {
             return;
         }
         let chained_if = tree.kind(node) == ELSE
-            && matches!(tree.kind(first), BINARY_EXPRESSION | DOT_QUALIFIED_EXPRESSION)
+            && matches!(
+                tree.kind(first),
+                BINARY_EXPRESSION | DOT_QUALIFIED_EXPRESSION
+            )
             && tree.is_kind(tree.first_child(first), IF);
         if chained_if {
             return;
@@ -39,10 +42,9 @@ impl Rule for MultilineIfElse {
             if tree.kind(first) == IF {
                 return;
             }
-            let single_line = tree.parent(node).is_some_and(|p| {
-                !tree.text_contains(p, '\n')
-                    && tree.parent_kind(p) != Some(ELSE)
-            });
+            let single_line = tree
+                .parent(node)
+                .is_some_and(|p| !tree.text_contains(p, '\n') && tree.parent_kind(p) != Some(ELSE));
             if single_line {
                 return;
             }

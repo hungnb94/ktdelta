@@ -56,10 +56,7 @@ fn new_path(text: &[u8]) -> Option<Vec<u8>> {
 
 /// Undoes the C-style quoting git applies to unusual file names.
 fn unquote(text: &[u8]) -> Vec<u8> {
-    let Some(inner) = text
-        .strip_prefix(b"\"")
-        .and_then(|t| t.strip_suffix(b"\""))
-    else {
+    let Some(inner) = text.strip_prefix(b"\"").and_then(|t| t.strip_suffix(b"\"")) else {
         return text.to_vec();
     };
     let mut bytes = inner.iter().copied().peekable();
@@ -110,7 +107,8 @@ mod tests {
 
     #[test]
     fn quoted_names_are_unquoted() {
-        let output = b"diff --git x y\nnew file mode 100644\n+++ \"b/caf\\303\\251 \\\"1\\\".kt\"\t\n";
+        let output =
+            b"diff --git x y\nnew file mode 100644\n+++ \"b/caf\\303\\251 \\\"1\\\".kt\"\t\n";
         let files = parse(output);
         assert!(files[0].is_new);
         assert_eq!(files[0].path.as_deref(), Some("café \"1\".kt".as_bytes()));

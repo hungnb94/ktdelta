@@ -35,7 +35,9 @@ impl Rule for NoTrailingSpaces {
             if tree.is_white_space(node)
                 && let Some((at, new)) = trim_kdoc_space(tree, node)
             {
-                let _ = cx.fix(at, "Trailing space(s)", |tree| tree.replace_text(node, &new));
+                let _ = cx.fix(at, "Trailing space(s)", |tree| {
+                    tree.replace_text(node, &new)
+                });
             }
             return;
         }
@@ -65,7 +67,9 @@ impl Rule for NoTrailingSpaces {
             .collect();
         if let Some(at) = first_trailing {
             let new = trimmed.join("\n");
-            let _ = cx.fix(at, "Trailing space(s)", |tree| tree.replace_text(node, &new));
+            let _ = cx.fix(at, "Trailing space(s)", |tree| {
+                tree.replace_text(node, &new)
+            });
         }
     }
 }

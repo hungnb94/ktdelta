@@ -1,7 +1,7 @@
 //! ktlint's `enum-wrapping`.
 
-use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::engine::Outcome;
+use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 
@@ -128,9 +128,7 @@ impl Rule for EnumWrapping {
         let tree = cx.tree();
         let wrap = comment
             || tree.text_contains(body, '\n')
-            || entries(tree, body)
-                .iter()
-                .any(|&n| has_annotation(tree, n))
+            || entries(tree, body).iter().any(|&n| has_annotation(tree, n))
             || tree
                 .children(body)
                 .any(|child| tree.children(child).any(|n| tree.is_part_of_comment(n)));

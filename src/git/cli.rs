@@ -193,7 +193,11 @@ impl ChangeSource for GitCli {
         let (folder, name) = split(file);
         let mut object = OsString::from(":./");
         object.push(name);
-        let arguments = [OsStr::new("cat-file"), OsStr::new("blob"), object.as_os_str()];
+        let arguments = [
+            OsStr::new("cat-file"),
+            OsStr::new("blob"),
+            object.as_os_str(),
+        ];
         stdout_of(wait(spawn(folder, &arguments)?)?)
     }
 }

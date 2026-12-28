@@ -46,7 +46,10 @@ impl Parser<'_> {
         let marker = self.start();
         if self.at(LBRACE) {
             self.block();
-        } else if !matches!(self.current(), SEMICOLON | ELSE_KEYWORD | RBRACE | RPAR | EOF) {
+        } else if !matches!(
+            self.current(),
+            SEMICOLON | ELSE_KEYWORD | RBRACE | RPAR | EOF
+        ) {
             self.nested((), Parser::statement);
         }
         self.done(marker, node);

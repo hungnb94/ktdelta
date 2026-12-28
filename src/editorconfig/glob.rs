@@ -98,9 +98,7 @@ fn matches_at(pattern: &[char], path: &[char]) -> bool {
     match first {
         '*' if pattern.get(1) == Some(&'*') => {
             let rest = &pattern[2..];
-            if rest.first() == Some(&'/')
-                && matches_at(&rest[1..], path)
-            {
+            if rest.first() == Some(&'/') && matches_at(&rest[1..], path) {
                 return true;
             }
             (0..=path.len()).any(|skip| matches_at(rest, &path[skip..]))

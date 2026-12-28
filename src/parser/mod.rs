@@ -15,8 +15,8 @@ mod types;
 pub use error::SyntaxError;
 
 use crate::syntax::SyntaxKind::{self, *};
-use crate::syntax::lexer::{self, Token};
 use crate::syntax::Tree;
+use crate::syntax::lexer::{self, Token};
 
 const MAX_DEPTH: usize = 600;
 

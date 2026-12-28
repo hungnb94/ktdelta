@@ -64,8 +64,7 @@ impl TrailingCommaOnCallSite {
                     return;
                 };
                 let at = tree.end_offset(previous);
-                let message =
-                    format!("Missing trailing comma before \"{}\"", tree.text(closing));
+                let message = format!("Missing trailing comma before \"{}\"", tree.text(closing));
                 let _ = cx.fix(at, message, |tree| {
                     let comma = tree.new_leaf(COMMA, ",");
                     tree.insert_before(before, comma);

@@ -29,7 +29,13 @@ impl Rule for CommentSpacing {
         }
         let tree = cx.tree();
         let text = tree.text(node).into_owned();
-        let allowed = ["// ", "//noinspection", "//region", "//endregion", "//language="];
+        let allowed = [
+            "// ",
+            "//noinspection",
+            "//region",
+            "//endregion",
+            "//language=",
+        ];
         if text.len() != 2 && !allowed.iter().any(|prefix| text.starts_with(prefix)) {
             let at = tree.start_offset(node);
             let new = format!("// {}", text.strip_prefix("//").unwrap_or(&text));
@@ -47,9 +53,6 @@ mod tests {
 
     #[test]
     fn only_the_changed_line_is_fixed() {
-        assert_eq!(
-            format_line(ENTRY, "//a\n//b\n", 2),
-            "//a\n// b\n"
-        );
+        assert_eq!(format_line(ENTRY, "//a\n//b\n", 2), "//a\n// b\n");
     }
 }

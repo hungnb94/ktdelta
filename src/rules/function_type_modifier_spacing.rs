@@ -45,7 +45,11 @@ mod tests {
     #[test]
     fn only_the_changed_line_is_fixed() {
         assert_eq!(
-            format_line(ENTRY, "val a: suspend  () -> Unit = {}\nval b: suspend  () -> Unit = {}\n", 2),
+            format_line(
+                ENTRY,
+                "val a: suspend  () -> Unit = {}\nval b: suspend  () -> Unit = {}\n",
+                2
+            ),
             "val a: suspend  () -> Unit = {}\nval b: suspend () -> Unit = {}\n"
         );
     }

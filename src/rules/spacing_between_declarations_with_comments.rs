@@ -39,7 +39,8 @@ impl Rule for CommentedDeclarationSpacing {
             .map(|n| tree.text(n).trim_matches('\n').to_string())
             .unwrap_or_default();
         let at = tree.start_offset(node);
-        let message = "Declarations and declarations with comments should have an empty space between.";
+        let message =
+            "Declarations and declarations with comments should have an empty space between.";
         let _ = cx.fix(at, message, |tree| {
             tree.replace_text(space, &format!("\n\n{indent}"));
         });
@@ -55,6 +56,9 @@ mod tests {
     fn a_blank_line_needs_both_lines_to_allow_it() {
         let source = "val a = 1\n// b\nval b = 2\n";
         assert_eq!(format_line(ENTRY, source, 1), source);
-        assert_eq!(format_line(ENTRY, source, 2), "val a = 1\n\n// b\nval b = 2\n");
+        assert_eq!(
+            format_line(ENTRY, source, 2),
+            "val a = 1\n\n// b\nval b = 2\n"
+        );
     }
 }

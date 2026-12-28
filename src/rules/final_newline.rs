@@ -46,7 +46,13 @@ mod tests {
 
     #[test]
     fn a_locked_last_line_gets_no_newline() {
-        assert_eq!(format_line(ENTRY, "val a = 1\nval b = 2", 1), "val a = 1\nval b = 2");
-        assert_eq!(format_line(ENTRY, "val a = 1\nval b = 2", 2), "val a = 1\nval b = 2\n");
+        assert_eq!(
+            format_line(ENTRY, "val a = 1\nval b = 2", 1),
+            "val a = 1\nval b = 2"
+        );
+        assert_eq!(
+            format_line(ENTRY, "val a = 1\nval b = 2", 2),
+            "val a = 1\nval b = 2\n"
+        );
     }
 }

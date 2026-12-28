@@ -19,10 +19,9 @@ pub fn run_order(rules: &[RuleMeta], config: &Config) -> Vec<usize> {
     });
 
     let loaded: HashSet<&str> = selected.iter().map(|&i| rules[i].id).collect();
-    let (mut ordered, mut pending): (Vec<usize>, Vec<usize>) =
-        selected.into_iter().partition(|&i| {
-            !rules[i].run_as_late_as_possible && rules[i].run_after.is_empty()
-        });
+    let (mut ordered, mut pending): (Vec<usize>, Vec<usize>) = selected
+        .into_iter()
+        .partition(|&i| !rules[i].run_as_late_as_possible && rules[i].run_after.is_empty());
     let mut done: HashSet<&str> = ordered.iter().map(|&i| rules[i].id).collect();
     while !pending.is_empty() {
         // A cycle cannot occur in the standard rules; keep the sorted order if
@@ -134,10 +133,9 @@ mod tests {
             )),
             "block-comment-initial-star-alignment" => meta.run_after(after!("indent")),
             "chain-method-continuation" => meta.run_after(after!("argument-list-wrapping")),
-            "class-signature" => meta.run_as_late_as_possible().run_after(after!(
-                "type-parameter-comment",
-                "value-parameter-comment"
-            )),
+            "class-signature" => meta
+                .run_as_late_as_possible()
+                .run_after(after!("type-parameter-comment", "value-parameter-comment")),
             "expression-operand-wrapping" => meta.experimental(),
             "function-literal" => meta.run_after(after!("chain-method-continuation")),
             "function-signature" => meta.run_as_late_as_possible().run_after(after!(
@@ -159,9 +157,9 @@ mod tests {
             "string-template-indent" => {
                 meta.run_after(const { &[RunAfter::only_when_enabled("indent")] })
             }
-            "trailing-comma-on-call-site" | "trailing-comma-on-declaration-site" => meta
-                .run_as_late_as_possible()
-                .run_after(WRAPPING_REQUIRED),
+            "trailing-comma-on-call-site" | "trailing-comma-on-declaration-site" => {
+                meta.run_as_late_as_possible().run_after(WRAPPING_REQUIRED)
+            }
             "wrapping" => meta.run_after(after!("annotation")),
             _ => meta,
         }

@@ -7,12 +7,16 @@ use crate::syntax::{IndentConfig, KindSet, NodeId, Tree, utf16_len};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
     meta: RuleMeta::new("function-signature")
-        .run_after(const { &[
-            RunAfter::regardless("type-parameter-comment"),
-            RunAfter::regardless("type-argument-comment"),
-            RunAfter::regardless("value-parameter-comment"),
-            RunAfter::regardless("context-receiver-wrapping"),
-        ] })
+        .run_after(
+            const {
+                &[
+                    RunAfter::regardless("type-parameter-comment"),
+                    RunAfter::regardless("type-argument-comment"),
+                    RunAfter::regardless("value-parameter-comment"),
+                    RunAfter::regardless("context-receiver-wrapping"),
+                ]
+            },
+        )
         .run_as_late_as_possible(),
     create: || Box::new(FunctionSignature::default()),
 };
@@ -97,12 +101,15 @@ fn ends_multiline_without_return_type(tree: &Tree, fun: NodeId) -> bool {
 }
 
 fn is_multiline_string_template(tree: &Tree, body: &[NodeId]) -> bool {
-    body.iter().copied().find(|&n| tree.is_code(n)).is_some_and(|n| {
-        tree.kind(n) == OPEN_QUOTE
-            && tree
-                .next_leaf(n)
-                .is_some_and(|next| tree.text(next).starts_with('\n'))
-    })
+    body.iter()
+        .copied()
+        .find(|&n| tree.is_code(n))
+        .is_some_and(|n| {
+            tree.kind(n) == OPEN_QUOTE
+                && tree
+                    .next_leaf(n)
+                    .is_some_and(|next| tree.text(next).starts_with('\n'))
+        })
 }
 
 /// The length of the signature line that ends in the opening of the body.
@@ -221,9 +228,13 @@ impl FunctionSignature {
                 return -length_of(tree, Some(space));
             }
             let at = tree.start_offset(space);
-            let _ = cx.fix(at, "No whitespace expected in empty parameter list", |tree| {
-                tree.remove(space);
-            });
+            let _ = cx.fix(
+                at,
+                "No whitespace expected in empty parameter list",
+                |tree| {
+                    tree.remove(space);
+                },
+            );
             return 0;
         }
         let mut correction = self.fix_before_first_parameter(fun, list, cx, multiline, dry_run);
@@ -318,10 +329,7 @@ impl FunctionSignature {
 
     fn fix_body_expression(&self, fun: NodeId, cx: &mut RuleContext<'_>, remaining: isize) {
         let tree = cx.tree();
-        let Some(start) = tree
-            .child_of_kind(fun, EQ)
-            .and_then(|n| tree.next_leaf(n))
-        else {
+        let Some(start) = tree.child_of_kind(fun, EQ).and_then(|n| tree.next_leaf(n)) else {
             return;
         };
         let body: Vec<NodeId> = leaves_of(tree, fun).skip_while(|&n| n != start).collect();
@@ -337,7 +345,9 @@ impl FunctionSignature {
         let text = joined(tree, &expression);
         let lines = text.split('\n').count();
         let first_length = utf16_len(text.split('\n').next().unwrap_or_default()) as isize;
-        let wrapping = self.body_wrapping.unwrap_or(BodyExpressionWrapping::Default);
+        let wrapping = self
+            .body_wrapping
+            .unwrap_or(BodyExpressionWrapping::Default);
         let always = wrapping == BodyExpressionWrapping::Always;
         let multiline = wrapping == BodyExpressionWrapping::Multiline;
         if let Some(space) = space.filter(|&n| tree.is_white_space_with_newline(n)) {
@@ -355,7 +365,8 @@ impl FunctionSignature {
                     || ends_multiline_without_return_type(tree, fun));
             if merge {
                 let at = tree.start_offset(space);
-                let message = "First line of body expression fits on same line as function signature";
+                let message =
+                    "First line of body expression fits on same line as function signature";
                 let _ = cx.fix(at, message, |tree| tree.replace_text(space, " "));
             }
             return;
@@ -391,9 +402,7 @@ fn fix_before_closing_parenthesis(
     let Some(close) = tree.child_of_kind(list, RPAR) else {
         return 0;
     };
-    let space = tree
-        .prev_sibling(close)
-        .filter(|&n| tree.is_white_space(n));
+    let space = tree.prev_sibling(close).filter(|&n| tree.is_white_space(n));
     if multiline {
         let indent = tree.indent(fun);
         if space.is_none_or(|n| tree.text(n) != indent.as_str()) {
@@ -406,9 +415,10 @@ fn fix_before_closing_parenthesis(
                 tree.upsert_whitespace_before(close, &indent);
             });
         }
-    } else if let Some(space) =
-        space.filter(|&n| tree.next_leaf(n).is_some_and(|next| tree.kind(next) == RPAR))
-    {
+    } else if let Some(space) = space.filter(|&n| {
+        tree.next_leaf(n)
+            .is_some_and(|next| tree.kind(next) == RPAR)
+    }) {
         if dry_run {
             return -length_of(tree, Some(space));
         }

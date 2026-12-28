@@ -101,8 +101,7 @@ impl Rule for CurlySpacing {
                 let _ = cx.fix(at, message, |tree| join_brace(tree, node, space));
             }
         } else {
-            space_before =
-                tree.is_kind(previous, WHITE_SPACE) || tree.is_kind(previous, LBRACE);
+            space_before = tree.is_kind(previous, WHITE_SPACE) || tree.is_kind(previous, LBRACE);
             space_after = next.is_none_or(|n| {
                 tree.kind(n) == WHITE_SPACE || GLUED_AFTER_BRACE.contains(tree.kind(n))
             });

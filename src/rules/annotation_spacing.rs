@@ -53,11 +53,15 @@ fn move_to_construct(tree: &mut Tree, list: NodeId, next: NodeId) {
         .find(|&n| is_comment_on_same_line(tree, n));
     match comment {
         Some(comment) => {
-            let before = tree.prev_siblings(comment).find(|&n| tree.is_white_space(n));
+            let before = tree
+                .prev_siblings(comment)
+                .find(|&n| tree.is_white_space(n));
             if let Some(space) = before {
                 tree.remove(space);
             }
-            let after = tree.next_siblings(comment).find(|&n| tree.is_white_space(n));
+            let after = tree
+                .next_siblings(comment)
+                .find(|&n| tree.is_white_space(n));
             if let Some(space) = after {
                 tree.remove(space);
             }

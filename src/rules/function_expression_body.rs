@@ -82,7 +82,10 @@ impl Rule for FunctionExpressionBody {
         let value = only_statement(tree, block, RETURN)
             .filter(|_| returns <= 1)
             .and_then(|statement| tree.child_of_kind(statement, RETURN_KEYWORD))
-            .and_then(|keyword| tree.next_siblings(keyword).find(|&n| !tree.is_white_space(n)));
+            .and_then(|keyword| {
+                tree.next_siblings(keyword)
+                    .find(|&n| !tree.is_white_space(n))
+            });
         if let Some(value) = value {
             let _ = cx.fix(at, MESSAGE, |tree| assign(tree, function, block, value));
             return;

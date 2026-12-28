@@ -6,12 +6,16 @@ use crate::syntax::token_sets::CONTROL_FLOW_KEYWORDS;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
-    meta: RuleMeta::new("argument-list-wrapping").run_after(const { &[
-        RunAfter::regardless("value-argument-comment"),
-        RunAfter::regardless("wrapping"),
-        RunAfter::regardless("class-signature"),
-        RunAfter::regardless("function-signature"),
-    ] }),
+    meta: RuleMeta::new("argument-list-wrapping").run_after(
+        const {
+            &[
+                RunAfter::regardless("value-argument-comment"),
+                RunAfter::regardless("wrapping"),
+                RunAfter::regardless("class-signature"),
+                RunAfter::regardless("function-signature"),
+            ]
+        },
+    ),
     create: || Box::new(ArgumentListWrapping::default()),
 };
 
@@ -84,9 +88,7 @@ impl ArgumentListWrapping {
             .children(list)
             .filter(|&n| tree.kind(n) == VALUE_ARGUMENT)
             .count();
-        if empty
-            || tree.parent_kind(list) == Some(FUNCTION_LITERAL)
-            || arguments > self.ignore_from
+        if empty || tree.parent_kind(list) == Some(FUNCTION_LITERAL) || arguments > self.ignore_from
         {
             return false;
         }

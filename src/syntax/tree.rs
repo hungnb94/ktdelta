@@ -330,7 +330,11 @@ impl TreeBuilder {
 
     pub fn finish(&mut self) {
         if let Some(node) = self.open.pop() {
-            let len: u32 = self.tree.children(node).map(|c| self.tree.data(c).len).sum();
+            let len: u32 = self
+                .tree
+                .children(node)
+                .map(|c| self.tree.data(c).len)
+                .sum();
             let summary = self
                 .tree
                 .children(node)

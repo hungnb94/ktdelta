@@ -102,7 +102,10 @@ fn time(command: &mut Command) -> Duration {
     let status = command.status().expect("command runs");
     let elapsed = start.elapsed();
     // Exit code 1 only says that `check` found violations.
-    assert!(matches!(status.code(), Some(0 | 1)), "{command:?}: {status}");
+    assert!(
+        matches!(status.code(), Some(0 | 1)),
+        "{command:?}: {status}"
+    );
     elapsed
 }
 

@@ -29,7 +29,9 @@ impl Rule for DotSpacing {
             && tree.is_white_space(next)
         {
             let at = tree.start_offset(next);
-            let _ = cx.fix(at, "Unexpected spacing after \".\"", |tree| tree.remove(next));
+            let _ = cx.fix(at, "Unexpected spacing after \".\"", |tree| {
+                tree.remove(next)
+            });
         }
     }
 }

@@ -50,7 +50,8 @@ impl Rule for AnnotatedDeclarationSpacing {
         };
         let text = format!("\n{}", tree.indent(node));
         let at = tree.start_offset(space) + 1;
-        let message = "Declarations and declarations with annotations should have an empty space between.";
+        let message =
+            "Declarations and declarations with annotations should have an empty space between.";
         let _ = cx.fix(at, message, |tree| {
             tree.upsert_whitespace_before(space, &text);
         });
@@ -66,6 +67,9 @@ mod tests {
     fn a_blank_line_needs_both_lines_to_allow_it() {
         let source = "val a = 1\n@Foo\nval b = 2\n";
         assert_eq!(format_line(ENTRY, source, 1), source);
-        assert_eq!(format_line(ENTRY, source, 2), "val a = 1\n\n@Foo\nval b = 2\n");
+        assert_eq!(
+            format_line(ENTRY, source, 2),
+            "val a = 1\n\n@Foo\nval b = 2\n"
+        );
     }
 }

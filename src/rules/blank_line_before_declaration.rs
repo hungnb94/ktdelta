@@ -50,8 +50,7 @@ fn is_exempt(tree: &Tree, node: NodeId) -> bool {
         || consecutive_property
         || (property && parent == Some(BLOCK))
         || (kind == PROPERTY && parent == Some(WHEN))
-        || (kind == FUN
-            && previous.is_some_and(|n| matches!(tree.kind(n), EQ | RETURN_KEYWORD)))
+        || (kind == FUN && previous.is_some_and(|n| matches!(tree.kind(n), EQ | RETURN_KEYWORD)))
         || (kind == FUN && parent == Some(VALUE_ARGUMENT))
         || (kind == OBJECT_DECLARATION && parent == Some(OBJECT_LITERAL))
 }

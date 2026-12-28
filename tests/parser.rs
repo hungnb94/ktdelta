@@ -84,10 +84,11 @@ fn class_with_members() {
     let source = "/** Doc. */\n@Foo\ninternal data class A<T>(\n    private val x: T,\n) : B(), C {\n    \
                   companion object\n\n    constructor() : this(null)\n\n    init {\n    }\n}\n";
     let tree = parsed(source);
-    let class = tree
-        .child_of_kind(tree.root(), SyntaxKind::CLASS)
-        .unwrap();
-    assert_eq!(tree.first_child(class).map(|n| tree.kind(n)), Some(SyntaxKind::KDOC));
+    let class = tree.child_of_kind(tree.root(), SyntaxKind::CLASS).unwrap();
+    assert_eq!(
+        tree.first_child(class).map(|n| tree.kind(n)),
+        Some(SyntaxKind::KDOC)
+    );
 }
 
 #[test]
@@ -107,7 +108,10 @@ fn precedence_and_suffixes() {
          REFERENCE_EXPRESSION(IDENTIFIER)))"
     );
     assert_eq!(
-        first("val a = b?.c<D>(e = *f)", SyntaxKind::SAFE_ACCESS_EXPRESSION),
+        first(
+            "val a = b?.c<D>(e = *f)",
+            SyntaxKind::SAFE_ACCESS_EXPRESSION
+        ),
         "SAFE_ACCESS_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) SAFE_ACCESS \
          CALL_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) TYPE_ARGUMENT_LIST(LT \
          TYPE_PROJECTION(TYPE_REFERENCE(USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER)))) GT) \

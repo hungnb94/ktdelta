@@ -14,10 +14,11 @@ struct ColonSpacing;
 fn space_before_wanted(tree: &Tree, colon: NodeId) -> bool {
     match tree.parent_kind(colon) {
         Some(CLASS | OBJECT_DECLARATION | SECONDARY_CONSTRUCTOR | TYPE_CONSTRAINT) => true,
-        _ => tree
-            .parent(colon)
-            .and_then(|parent| tree.parent_kind(parent))
-            == Some(TYPE_PARAMETER_LIST),
+        _ => {
+            tree.parent(colon)
+                .and_then(|parent| tree.parent_kind(parent))
+                == Some(TYPE_PARAMETER_LIST)
+        }
     }
 }
 
@@ -128,7 +129,9 @@ impl Rule for ColonSpacing {
             && space_after_unwanted(tree, colon)
         {
             let at = tree.start_offset(colon);
-            let _ = cx.fix(at, "Unexpected spacing after \":\"", |tree| tree.remove(next));
+            let _ = cx.fix(at, "Unexpected spacing after \":\"", |tree| {
+                tree.remove(next)
+            });
         }
 
         let tree = cx.tree();

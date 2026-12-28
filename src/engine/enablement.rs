@@ -10,7 +10,11 @@ pub fn is_enabled(meta: &RuleMeta, config: &Config) -> bool {
     if config.switch("ktlint") == Some(false) {
         return false;
     }
-    let rule_set = if meta.internal { "internal" } else { "standard" };
+    let rule_set = if meta.internal {
+        "internal"
+    } else {
+        "standard"
+    };
     let rule_switch = config.switch(&format!("ktlint_{rule_set}_{}", meta.id));
     if let Some(enabled) = rule_switch {
         // The suppression rule cannot be switched off.

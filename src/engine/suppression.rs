@@ -205,7 +205,8 @@ mod tests {
 
     #[test]
     fn suppress_annotations_cover_their_owner() {
-        let source = "@Suppress(\"ktlint:standard:indent\", \"PropertyName\")\nval a = 1\nval b = 2\n";
+        let source =
+            "@Suppress(\"ktlint:standard:indent\", \"PropertyName\")\nval a = 1\nval b = 2\n";
         let config = Config::default();
         assert!(suppressed(source, &config, "a", "indent"));
         assert!(suppressed(source, &config, "a", "property-naming"));

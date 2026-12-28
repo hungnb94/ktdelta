@@ -112,7 +112,8 @@ impl LockedLines {
         for origin in &self.origins {
             let line = current.next();
             if let Some(origin) = *origin
-                && (expected.next() != Some(&origin) || original.get(origin as usize).copied() != line)
+                && (expected.next() != Some(&origin)
+                    || original.get(origin as usize).copied() != line)
             {
                 return false;
             }
@@ -150,11 +151,14 @@ mod tests {
     }
 
     /// Applies `edit` with only the `changed` lines unlocked.
-    fn fix(source: &str, changed: &[RangeInclusive<usize>], edit: impl FnOnce(&mut Tree)) -> String {
+    fn fix(
+        source: &str,
+        changed: &[RangeInclusive<usize>],
+        edit: impl FnOnce(&mut Tree),
+    ) -> String {
         let (mut tree, config, mut found) = (tree(source), Config::default(), Vec::new());
         let mut locked = LockedLines::new(source, changed);
-        let mut cx =
-            RuleContext::new(&mut tree, &config, "test", &mut found).locking(&mut locked);
+        let mut cx = RuleContext::new(&mut tree, &config, "test", &mut found).locking(&mut locked);
         let outcome = cx.fix(0, "edit", edit);
         assert_eq!(outcome == Outcome::Fixed, tree.source() != source);
         assert!(locked.verify(source, tree.source()));

@@ -24,7 +24,10 @@ impl Rule for UnaryOpSpacing {
         let Some(space) = tree.children(node).find(|&n| tree.is_white_space(n)) else {
             return;
         };
-        let message = format!("Unexpected spacing in {}", tree.text(node).replace('\n', "\\n"));
+        let message = format!(
+            "Unexpected spacing in {}",
+            tree.text(node).replace('\n', "\\n")
+        );
         let at = tree.start_offset(space);
         let _ = cx.fix(at, message, |tree| tree.remove(space));
     }

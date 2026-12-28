@@ -157,9 +157,7 @@ impl Annotation {
             });
         }
         let tree = cx.tree();
-        if kind != ANNOTATED_EXPRESSION
-            || tree.is_before_code_sibling(list, OPERATION_REFERENCE)
-        {
+        if kind != ANNOTATED_EXPRESSION || tree.is_before_code_sibling(list, OPERATION_REFERENCE) {
             return;
         }
         if let Some(leaf) = tree

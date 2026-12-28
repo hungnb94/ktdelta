@@ -131,8 +131,8 @@ impl Indent {
 
     fn open_super_types(&mut self, tree: &Tree, node: NodeId) -> Option<NodeId> {
         let types = tree.child_of_kind(node, SUPER_TYPE_LIST)?;
-        let span = Span::from(including_leading_trivia(tree, types))
-            .to(tree.last_leaf_or_self(types));
+        let span =
+            Span::from(including_leading_trivia(tree, types)).to(tree.last_leaf_or_self(types));
         Some(self.open_before(tree, span))
     }
 

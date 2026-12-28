@@ -31,9 +31,7 @@ fn matching(left: SyntaxKind) -> SyntaxKind {
 
 fn start_of_block(tree: &Tree, block: NodeId) -> Option<NodeId> {
     let brace = match tree.parent(block) {
-        Some(parent) if tree.kind(parent) == FUNCTION_LITERAL => {
-            tree.child_of_kind(parent, LBRACE)
-        }
+        Some(parent) if tree.kind(parent) == FUNCTION_LITERAL => tree.child_of_kind(parent, LBRACE),
         _ => {
             let first = tree.first_leaf_or_self(block);
             if tree.kind(first) == LBRACE {
@@ -48,9 +46,7 @@ fn start_of_block(tree: &Tree, block: NodeId) -> Option<NodeId> {
 
 fn end_of_block(tree: &Tree, block: NodeId) -> Option<NodeId> {
     let brace = match tree.parent(block) {
-        Some(parent) if tree.kind(parent) == FUNCTION_LITERAL => {
-            tree.child_of_kind(parent, RBRACE)
-        }
+        Some(parent) if tree.kind(parent) == FUNCTION_LITERAL => tree.child_of_kind(parent, RBRACE),
         _ => {
             let last = tree.last_leaf_or_self(block);
             if tree.kind(last) == RBRACE {
@@ -192,7 +188,9 @@ impl Wrapping {
             && tree
                 .first_child(arguments[0])
                 .is_some_and(|n| matches!(tree.kind(n), OBJECT_LITERAL | LAMBDA_EXPRESSION));
-        if !newline_between || single_block_argument || is_part_of_single_line_for_header(tree, open)
+        if !newline_between
+            || single_block_argument
+            || is_part_of_single_line_for_header(tree, open)
         {
             return;
         }
@@ -240,9 +238,9 @@ impl Wrapping {
         if !tree.is_newline_space(tree.prev_leaf(list))
             && let Some(colon) = tree.prev_code_leaf(list)
             && !tree.is_newline_space(tree.prev_leaf(colon))
-            && !tree.prev_code_leaf(colon).is_some_and(|n| {
-                tree.kind(n) == RPAR && tree.is_newline_space(tree.prev_leaf(n))
-            })
+            && !tree
+                .prev_code_leaf(colon)
+                .is_some_and(|n| tree.kind(n) == RPAR && tree.is_newline_space(tree.prev_leaf(n)))
         {
             newline_after(colon, &self.indent, cx);
         }
@@ -319,7 +317,9 @@ impl Wrapping {
             .collect();
         for entry in types {
             let tree = cx.tree();
-            let previous = tree.prev_siblings(entry).find(|&n| !tree.is_part_of_comment(n));
+            let previous = tree
+                .prev_siblings(entry)
+                .find(|&n| !tree.is_part_of_comment(n));
             if previous.is_some_and(|n| tree.kind(n) == LT)
                 || previous.is_some_and(|n| tree.is_white_space_without_newline(n))
             {
@@ -334,7 +334,8 @@ impl Wrapping {
         let tree = cx.tree();
         if let Some(close) = tree.child_of_kind(list, GT)
             && !tree.is_newline_space(
-                tree.prev_siblings(close).find(|&n| !tree.is_part_of_comment(n)),
+                tree.prev_siblings(close)
+                    .find(|&n| !tree.is_part_of_comment(n)),
             )
         {
             let text = self.indent.sibling_indent_of(tree, list);
@@ -354,9 +355,7 @@ impl Wrapping {
         if let Some(leaf) = left
             && !LEFT_TOKENS.contains(tree.kind(leaf))
         {
-            left = tree.prev_leaf_where(leaf, |n| {
-                LEFT_TOKENS.contains(tree.kind(n)) || n == arrow
-            });
+            left = tree.prev_leaf_where(leaf, |n| LEFT_TOKENS.contains(tree.kind(n)) || n == arrow);
         }
         if let Some(leaf) = left.filter(|&n| LEFT_TOKENS.contains(tree.kind(n))) {
             let closing = matching(tree.kind(leaf));
@@ -399,7 +398,10 @@ impl Wrapping {
 
     fn visit_closing_quote(&self, quote: NodeId, cx: &mut RuleContext<'_>) {
         let tree = cx.tree();
-        let Some(template) = tree.parent(quote).filter(|&n| tree.kind(n) == STRING_TEMPLATE) else {
+        let Some(template) = tree
+            .parent(quote)
+            .filter(|&n| tree.kind(n) == STRING_TEMPLATE)
+        else {
             return;
         };
         let multiline = tree

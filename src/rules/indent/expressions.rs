@@ -280,9 +280,7 @@ fn has_mixed_indentation(text: &str) -> bool {
         .collect();
     let indent_of = |line: &str| line.len() - line.trim_start().len();
     let prefix = lines.iter().map(|line| indent_of(line)).min().unwrap_or(0);
-    let mut characters = lines
-        .iter()
-        .flat_map(|line| line.chars().take(prefix));
+    let mut characters = lines.iter().flat_map(|line| line.chars().take(prefix));
     let first = characters.next();
     characters.any(|c| Some(c) != first)
 }

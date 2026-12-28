@@ -27,7 +27,8 @@ impl Parser<'_> {
     }
 
     fn type_modifiers(&mut self) {
-        let suspend = |p: &Self| p.at_soft(SUSPEND_KEYWORD) && matches!(p.nth(1), LPAR | IDENTIFIER);
+        let suspend =
+            |p: &Self| p.at_soft(SUSPEND_KEYWORD) && matches!(p.nth(1), LPAR | IDENTIFIER);
         if !(self.at(AT) || suspend(self)) {
             return;
         }

@@ -42,7 +42,9 @@ impl Rule for NoConsecutiveBlankLines {
             + if before_constructor { 1 } else { 2 };
         let blank = if eof || before_constructor { "" } else { "\n" };
         let new = format!("{}\n{blank}{}", split[0], split[newlines]);
-        let _ = cx.fix(at, "Needless blank line(s)", |tree| tree.replace_text(node, &new));
+        let _ = cx.fix(at, "Needless blank line(s)", |tree| {
+            tree.replace_text(node, &new)
+        });
     }
 }
 

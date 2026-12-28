@@ -59,7 +59,9 @@ fn single_line_length(tree: &Tree, list: NodeId) -> usize {
 
 fn newline_before(node: NodeId, text: &str, message: &str, cx: &mut RuleContext<'_>) {
     let at = cx.tree().start_offset(node);
-    let _ = cx.fix(at, message, |tree| tree.upsert_whitespace_before(node, text));
+    let _ = cx.fix(at, message, |tree| {
+        tree.upsert_whitespace_before(node, text)
+    });
 }
 
 impl FunctionLiteral {
@@ -194,9 +196,7 @@ fn join_parameter_list(list: NodeId, cx: &mut RuleContext<'_>) {
     let space_before = tree
         .prev_siblings(list)
         .find(|&n| tree.is_white_space_with_newline(n));
-    if !after_comment
-        && let Some(space) = space_before
-    {
+    if !after_comment && let Some(space) = space_before {
         let at = tree.start_offset(list);
         let _ = cx.fix(at, "No newline expected before parameter", |tree| {
             tree.upsert_whitespace_before(space, " ");
@@ -234,12 +234,16 @@ fn visit_arrow(arrow: NodeId, cx: &mut RuleContext<'_>) {
         return;
     }
     let at = tree.start_offset(arrow);
-    let _ = cx.fix(at, "Arrow is redundant when parameter list is empty", |tree| {
-        if let Some(space) = tree.next_sibling(arrow).filter(|&n| tree.is_white_space(n)) {
-            tree.remove(space);
-        }
-        tree.remove(arrow);
-    });
+    let _ = cx.fix(
+        at,
+        "Arrow is redundant when parameter list is empty",
+        |tree| {
+            if let Some(space) = tree.next_sibling(arrow).filter(|&n| tree.is_white_space(n)) {
+                tree.remove(space);
+            }
+            tree.remove(arrow);
+        },
+    );
 }
 
 impl Rule for FunctionLiteral {

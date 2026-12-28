@@ -73,7 +73,9 @@ fn visit_operator(reference: NodeId, indent: &IndentConfig, cx: &mut RuleContext
     let tree = cx.tree();
     if tree.is_newline_space(tree.next_sibling(reference))
         || tree.parent_kind(reference) != Some(BINARY_EXPRESSION)
-        || tree.find_parent(reference, LONG_STRING_TEMPLATE_ENTRY).is_some()
+        || tree
+            .find_parent(reference, LONG_STRING_TEMPLATE_ENTRY)
+            .is_some()
     {
         return;
     }

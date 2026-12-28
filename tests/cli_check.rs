@@ -30,7 +30,10 @@ fn staged_content_is_checked_instead_of_the_working_file() {
     folder.write("a.kt", "val a = 2\n");
     folder.git(&["add", "a.kt"]);
     folder.write("a.kt", "val a=2\n");
-    assert_eq!(folder.ktdelta(&["check", "--staged"]).status.code(), Some(0));
+    assert_eq!(
+        folder.ktdelta(&["check", "--staged"]).status.code(),
+        Some(0)
+    );
     assert_eq!(folder.ktdelta(&["check"]).status.code(), Some(1));
 }
 
