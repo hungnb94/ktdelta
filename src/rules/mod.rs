@@ -3,6 +3,8 @@
 use crate::engine::RuleEntry;
 
 mod annotation_spacing;
+mod blank_line_before_declaration;
+mod blank_line_between_when_conditions;
 mod colon_spacing;
 mod comma_spacing;
 mod comment_spacing;
@@ -15,6 +17,12 @@ mod function_type_reference_spacing;
 mod keyword_spacing;
 mod ktlint_suppression;
 mod modifier_order;
+mod no_blank_line_before_rbrace;
+mod no_blank_line_in_list;
+mod no_blank_lines_in_chained_method_calls;
+mod no_consecutive_blank_lines;
+mod no_empty_first_line_in_class_body;
+mod no_empty_first_line_in_method_block;
 mod nullable_type_spacing;
 mod op_spacing;
 mod paren_spacing;
@@ -31,6 +39,8 @@ mod unary_op_spacing;
 pub fn registry() -> &'static [RuleEntry] {
     &[
         annotation_spacing::ENTRY,
+        blank_line_before_declaration::ENTRY,
+        blank_line_between_when_conditions::ENTRY,
         colon_spacing::ENTRY,
         comma_spacing::ENTRY,
         comment_spacing::ENTRY,
@@ -43,6 +53,12 @@ pub fn registry() -> &'static [RuleEntry] {
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
         modifier_order::ENTRY,
+        no_blank_line_before_rbrace::ENTRY,
+        no_blank_line_in_list::ENTRY,
+        no_blank_lines_in_chained_method_calls::ENTRY,
+        no_consecutive_blank_lines::ENTRY,
+        no_empty_first_line_in_class_body::ENTRY,
+        no_empty_first_line_in_method_block::ENTRY,
         nullable_type_spacing::ENTRY,
         op_spacing::ENTRY,
         paren_spacing::ENTRY,
