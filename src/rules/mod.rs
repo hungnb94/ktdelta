@@ -2,6 +2,7 @@
 
 use crate::engine::RuleEntry;
 
+mod annotation;
 mod annotation_spacing;
 mod binary_expression_wrapping;
 mod blank_line_before_declaration;
@@ -35,6 +36,7 @@ mod kdoc_wrapping;
 mod keyword_spacing;
 mod ktlint_suppression;
 mod line_wrapping;
+mod modifier_list_spacing;
 mod modifier_order;
 mod multiline_expression_wrapping;
 mod multiline_if_else;
@@ -79,6 +81,7 @@ mod when_entry_bracing;
 /// Every implemented rule, in no particular order.
 pub fn registry() -> &'static [RuleEntry] {
     &[
+        annotation::ENTRY,
         annotation_spacing::ENTRY,
         binary_expression_wrapping::ENTRY,
         blank_line_before_declaration::ENTRY,
@@ -108,6 +111,7 @@ pub fn registry() -> &'static [RuleEntry] {
         kdoc_wrapping::ENTRY,
         keyword_spacing::ENTRY,
         ktlint_suppression::ENTRY,
+        modifier_list_spacing::ENTRY,
         modifier_order::ENTRY,
         multiline_expression_wrapping::ENTRY,
         multiline_if_else::ENTRY,
