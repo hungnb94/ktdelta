@@ -11,9 +11,13 @@ mod colon_spacing;
 mod comma_spacing;
 mod comment_spacing;
 mod comment_wrapping;
+mod context_receiver_list_wrapping;
+mod context_receiver_wrapping;
+mod context_wrapping;
 mod curly_spacing;
 mod dot_spacing;
 mod double_colon_spacing;
+mod enum_wrapping;
 mod final_newline;
 mod fun_keyword_spacing;
 mod function_expression_body;
@@ -76,9 +80,12 @@ pub fn registry() -> &'static [RuleEntry] {
         comma_spacing::ENTRY,
         comment_spacing::ENTRY,
         comment_wrapping::ENTRY,
+        context_receiver_list_wrapping::ENTRY,
+        context_receiver_wrapping::ENTRY,
         curly_spacing::ENTRY,
         dot_spacing::ENTRY,
         double_colon_spacing::ENTRY,
+        enum_wrapping::ENTRY,
         final_newline::ENTRY,
         fun_keyword_spacing::ENTRY,
         function_expression_body::ENTRY,
