@@ -9,7 +9,7 @@ use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
-    meta: RuleMeta::new("annotation").run_after(&[RunAfter::regardless("enum-wrapping")]),
+    meta: RuleMeta::new("annotation").run_after(const { &[RunAfter::regardless("enum-wrapping")] }),
     create: || Box::new(Annotation::default()),
 };
 

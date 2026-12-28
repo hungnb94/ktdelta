@@ -6,10 +6,10 @@ use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
-    meta: RuleMeta::new("modifier-list-spacing").run_after(&[
+    meta: RuleMeta::new("modifier-list-spacing").run_after(const { &[
         RunAfter::regardless("annotation"),
         RunAfter::regardless("modifier-order"),
-    ]),
+    ] }),
     create: || Box::new(ModifierListSpacing),
 };
 

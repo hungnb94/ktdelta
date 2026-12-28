@@ -7,7 +7,7 @@ use crate::syntax::{KindSet, NodeId, Tree};
 
 pub(super) const ENTRY: RuleEntry = RuleEntry {
     meta: RuleMeta::new("no-single-line-block-comment").official_code_style_only()
-        .run_after(&[RunAfter::regardless("comment-wrapping")]),
+        .run_after(const { &[RunAfter::regardless("comment-wrapping")] }),
     create: || Box::new(NoSingleLineBlockComment),
 };
 
