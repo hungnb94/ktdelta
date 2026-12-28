@@ -9,6 +9,7 @@ mod binary_expression_wrapping;
 mod blank_line_before_declaration;
 mod blank_line_between_when_conditions;
 mod braces;
+mod chain_method_continuation;
 mod chain_wrapping;
 mod class_signature;
 mod colon_spacing;
@@ -94,6 +95,7 @@ pub fn registry() -> &'static [RuleEntry] {
         binary_expression_wrapping::ENTRY,
         blank_line_before_declaration::ENTRY,
         blank_line_between_when_conditions::ENTRY,
+        chain_method_continuation::ENTRY,
         chain_wrapping::ENTRY,
         class_signature::ENTRY,
         colon_spacing::ENTRY,
