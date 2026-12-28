@@ -1,0 +1,184 @@
+# ktdelta
+
+A native command line tool that formats Kotlin files to the ktlint 1.8.0 standard, by default
+only on the lines you changed. It does not use ktlint or a JVM.
+
+## Install
+
+Download the archive for macOS (arm64 or x86_64) or Linux (x86_64) from the GitHub Releases
+page, check it against its `.sha256` file and put `ktdelta` on your `PATH`.
+
+From source, with a Rust toolchain:
+
+```sh
+cargo install --path .
+```
+
+git must be installed for the changed-lines mode.
+
+## Commands
+
+| Command | Effect |
+|---|---|
+| `ktdelta format [PATH]...` | Format the lines that git reports as added or modified against HEAD: staged, unstaged and untracked |
+| `ktdelta format --all [PATH]...` | Format whole files, tracked or not |
+| `ktdelta check [PATH]...` | Print the violations `format` would fix and write nothing |
+| `ktdelta check --all [PATH]...` | The same for whole files |
+| `ktdelta check --staged [PATH]...` | Check the staged content instead of the working files |
+| `ktdelta hook claude` | Format the file a Claude Code tool has edited |
+| `ktdelta --help`, `ktdelta --version` | |
+
+A `PATH` is a `.kt` file or a folder; without one the current folder is used. Hidden folders are
+skipped and `.kts` files are not handled. `format` only writes working files: the git index is
+never changed and no git hook is installed.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Clean, or formatted |
+| 1 | `check` found violations |
+| 2 | Error: a syntax error, an unreadable file, or changed-lines mode outside a git repository |
+
+A file with a syntax error is left byte for byte as it is and reported as `file:line` on stderr.
+The other files of the run are still processed.
+
+## Configuration
+
+`.editorconfig` files are read from the folder of each file and its parents; the nearest one
+wins. The ktlint 1.8.0 properties are honoured: `ktlint_code_style`, `indent_style`,
+`indent_size`, `max_line_length`, `end_of_line`, `insert_final_newline`, the `ij_kotlin_*` and
+`ktlint_*` rule properties, the rule, rule set and experimental switches, and formatter tags.
+Without an `.editorconfig` the style is `ktlint_official`.
+
+## Changed lines and their limits
+
+A line git does not report as changed stays byte for byte the same. A fix that would need such a
+line is skipped as a whole: joining a changed line to an unchanged one, or re-indenting a block
+of which only part changed. So a file formatted this way can still fail plain ktlint. Use
+`format --all` when you want the whole file to pass.
+
+`check` reports only what `format` would fix. Findings ktlint cannot correct by itself are not
+printed, so a file that passes `ktdelta check --all` can still have ktlint findings.
+
+## Claude Code
+
+Add to `.claude/settings.json` to format after every edit:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "ktdelta hook claude" }]
+      }
+    ]
+  }
+}
+```
+
+For any file but a `.kt` file the hook does nothing.
+
+## Pre-commit
+
+Running `format` in a pre-commit hook does not change the commit being made, because the index
+is left alone. Check the staged content instead, so the commit stops and you can format and
+stage again:
+
+```sh
+#!/bin/sh
+exec ktdelta check --staged
+```
+
+## Rules
+
+The 82 standard rules of ktlint 1.8.0 that can correct what they find. `no-unused-imports` and
+`expression-operand-wrapping` run only when enabled in `.editorconfig`.
+
+- `annotation`
+- `annotation-spacing`
+- `argument-list-wrapping`
+- `binary-expression-wrapping`
+- `blank-line-before-declaration`
+- `blank-line-between-when-conditions`
+- `block-comment-initial-star-alignment`
+- `chain-method-continuation`
+- `chain-wrapping`
+- `class-signature`
+- `colon-spacing`
+- `comma-spacing`
+- `comment-spacing`
+- `comment-wrapping`
+- `context-receiver-list-wrapping`
+- `context-receiver-wrapping`
+- `curly-spacing`
+- `dot-spacing`
+- `double-colon-spacing`
+- `enum-wrapping`
+- `expression-operand-wrapping`
+- `final-newline`
+- `fun-keyword-spacing`
+- `function-expression-body`
+- `function-literal`
+- `function-return-type-spacing`
+- `function-signature`
+- `function-start-of-body-spacing`
+- `function-type-modifier-spacing`
+- `function-type-reference-spacing`
+- `if-else-bracing`
+- `if-else-wrapping`
+- `import-ordering`
+- `indent`
+- `kdoc-wrapping`
+- `keyword-spacing`
+- `modifier-list-spacing`
+- `modifier-order`
+- `multiline-expression-wrapping`
+- `multiline-if-else`
+- `multiline-loop`
+- `no-blank-line-before-rbrace`
+- `no-blank-line-in-list`
+- `no-blank-lines-in-chained-method-calls`
+- `no-consecutive-blank-lines`
+- `no-empty-class-body`
+- `no-empty-first-line-in-class-body`
+- `no-empty-first-line-in-method-block`
+- `no-line-break-after-else`
+- `no-line-break-before-assignment`
+- `no-multi-spaces`
+- `no-semi`
+- `no-single-line-block-comment`
+- `no-trailing-spaces`
+- `no-unit-return`
+- `no-unused-imports`
+- `nullable-type-spacing`
+- `op-spacing`
+- `parameter-list-spacing`
+- `parameter-list-wrapping`
+- `parameter-wrapping`
+- `paren-spacing`
+- `property-wrapping`
+- `range-spacing`
+- `spacing-around-angle-brackets`
+- `spacing-between-declarations-with-annotations`
+- `spacing-between-declarations-with-comments`
+- `spacing-between-function-name-and-opening-parenthesis`
+- `square-brackets-spacing`
+- `statement-wrapping`
+- `string-template`
+- `string-template-indent`
+- `then-spacing`
+- `trailing-comma-on-call-site`
+- `trailing-comma-on-declaration-site`
+- `try-catch-finally-spacing`
+- `type-argument-list-spacing`
+- `type-parameter-list-spacing`
+- `unary-op-spacing`
+- `unnecessary-parentheses-before-trailing-lambda`
+- `when-entry-bracing`
+- `wrapping`
+
+## License
+
+MIT. See `LICENSE` and `NOTICE`.
