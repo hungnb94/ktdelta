@@ -1,5 +1,6 @@
 //! The rule interface and the transaction every fix goes through.
 
+use super::locked_lines::LockedLines;
 use super::violation::Violation;
 use crate::editorconfig::{Config, OFF};
 use crate::syntax::{KindSet, NodeId, Tree, utf16_len};
@@ -124,6 +125,7 @@ pub struct RuleContext<'a> {
     pub(super) config: &'a Config,
     pub(super) rule: &'static str,
     pub(super) check_only: bool,
+    pub(super) locked: Option<&'a mut LockedLines>,
     pub(super) violations: &'a mut Vec<Violation>,
     pub(super) max_line_length_enabled: bool,
     pub(super) fixed: bool,
@@ -142,6 +144,7 @@ impl<'a> RuleContext<'a> {
             config,
             rule,
             check_only: false,
+            locked: None,
             violations,
             max_line_length_enabled: true,
             fixed: false,
@@ -152,6 +155,12 @@ impl<'a> RuleContext<'a> {
     /// Reports violations without keeping any fix.
     pub fn check_only(mut self) -> RuleContext<'a> {
         self.check_only = true;
+        self
+    }
+
+    /// Skips every fix that would change one of these lines.
+    pub fn locking(mut self, locked: &'a mut LockedLines) -> RuleContext<'a> {
+        self.locked = Some(locked);
         self
     }
 
@@ -186,7 +195,12 @@ impl<'a> RuleContext<'a> {
         let (line, column) = self.position(offset);
         let mark = self.tree.begin();
         edit(self.tree);
-        let allowed = true;
+        let allowed = match (&mut self.locked, self.tree.changes_since(mark)) {
+            (Some(locked), Some(change)) => {
+                locked.try_apply(self.tree.source(), change, !self.check_only)
+            }
+            _ => true,
+        };
         if allowed {
             self.violations.push(Violation {
                 line,
