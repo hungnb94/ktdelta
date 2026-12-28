@@ -201,9 +201,11 @@ impl Parser<'_> {
             self.type_reference();
             let kind = if self.at(LPAR) {
                 self.done(callee, CONSTRUCTOR_CALLEE);
+                self.value_arguments();
                 SUPER_TYPE_CALL_ENTRY
             } else if self.at_soft(BY_KEYWORD) {
                 self.bump_as(BY_KEYWORD);
+                self.delegate_expression();
                 DELEGATED_SUPER_TYPE_ENTRY
             } else {
                 SUPER_TYPE_ENTRY
@@ -245,6 +247,7 @@ impl Parser<'_> {
                 let reference = self.start();
                 self.done(reference, ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION);
                 self.done(callee, CONSTRUCTOR_CALLEE);
+                self.value_arguments();
                 self.done(call, SUPER_TYPE_CALL_ENTRY);
                 self.done(initializer, INITIALIZER_LIST);
             }
@@ -296,6 +299,9 @@ impl Parser<'_> {
         self.expect(IDENTIFIER, "a parameter name");
         if self.eat(COLON) {
             self.type_reference();
+        }
+        if self.eat(EQ) {
+            self.expression();
         }
         self.done(parameter, VALUE_PARAMETER);
     }
@@ -385,6 +391,14 @@ impl Parser<'_> {
             }
         }
         self.type_constraints();
+        if self.eat(EQ) {
+            self.expression();
+        } else if self.at_soft(BY_KEYWORD) {
+            let delegate = self.start();
+            self.bump_as(BY_KEYWORD);
+            self.delegate_expression();
+            self.done(delegate, PROPERTY_DELEGATE);
+        }
         if destructuring {
             return DESTRUCTURING_DECLARATION;
         }
@@ -438,6 +452,7 @@ impl Parser<'_> {
                 self.fail("expecting 'this' or 'super'");
             }
             self.done(reference, CONSTRUCTOR_DELEGATION_REFERENCE);
+            self.value_arguments();
             self.done(call, CONSTRUCTOR_DELEGATION_CALL);
         }
     }

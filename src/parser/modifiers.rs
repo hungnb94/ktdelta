@@ -142,5 +142,8 @@ impl Parser<'_> {
         self.user_type();
         self.done(reference, TYPE_REFERENCE);
         self.done(callee, CONSTRUCTOR_CALLEE);
+        if self.at(LPAR) && self.glued(0) {
+            self.value_arguments();
+        }
     }
 }

@@ -97,3 +97,23 @@ fn enum_entries_own_their_separators() {
         "CLASS_BODY(LBRACE ENUM_ENTRY(IDENTIFIER COMMA) ENUM_ENTRY(IDENTIFIER SEMICOLON) RBRACE)"
     );
 }
+
+#[test]
+fn precedence_and_suffixes() {
+    assert_eq!(
+        first("val a = b + c * d", SyntaxKind::BINARY_EXPRESSION),
+        "BINARY_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) OPERATION_REFERENCE(PLUS) \
+         BINARY_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) OPERATION_REFERENCE(MUL) \
+         REFERENCE_EXPRESSION(IDENTIFIER)))"
+    );
+    assert_eq!(
+        first("val a = b?.c<D>(e = *f)", SyntaxKind::SAFE_ACCESS_EXPRESSION),
+        "SAFE_ACCESS_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) SAFE_ACCESS \
+         CALL_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) TYPE_ARGUMENT_LIST(LT \
+         TYPE_PROJECTION(TYPE_REFERENCE(USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER)))) GT) \
+         VALUE_ARGUMENT_LIST(LPAR VALUE_ARGUMENT(VALUE_ARGUMENT_NAME(\
+         REFERENCE_EXPRESSION(IDENTIFIER)) EQ MUL REFERENCE_EXPRESSION(IDENTIFIER)) RPAR)))"
+    );
+    parsed("val a = x as? Y ?: z[0]!!\nval b = i < n && j > 0\nval c = A::class to ::d\n");
+    parsed("val a = b\n    ?: c\n    .d\nval e by lazy\n");
+}

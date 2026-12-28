@@ -4,6 +4,7 @@
 mod binders;
 mod builder;
 mod declarations;
+mod expressions;
 mod file;
 mod modifiers;
 mod types;
@@ -13,6 +14,7 @@ use crate::syntax::SyntaxKind::{self, *};
 use crate::syntax::lexer::{self, Token};
 use crate::syntax::Tree;
 
+const MAX_DEPTH: usize = 400;
 
 pub fn parse(source: &str) -> Result<Tree, (usize, String)> {
     let raw = lexer::lex(source);
@@ -203,6 +205,18 @@ impl<'a> Parser<'a> {
             self.error = Some((offset, message.into()));
         }
         self.pos = self.tokens.len();
+    }
+
+    /// Parses one level of nesting, failing instead of exhausting the stack.
+    fn nested<T>(&mut self, fallback: T, parse: impl FnOnce(&mut Self) -> T) -> T {
+        if self.depth >= MAX_DEPTH {
+            self.fail("nesting is too deep");
+            return fallback;
+        }
+        self.depth += 1;
+        let result = parse(self);
+        self.depth -= 1;
+        result
     }
 
     fn start(&mut self) -> Marker {
