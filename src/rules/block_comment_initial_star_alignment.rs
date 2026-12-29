@@ -62,7 +62,7 @@ mod tests {
 
     #[test]
     fn a_comment_with_a_locked_wrong_line_is_skipped() {
-        let source = "/*\n* a\n   * b\n */\n";
+        let source = "/*\n  * a\n   * b\n */\n";
         assert_eq!(format_line(ENTRY, source, 3), source);
     }
 }

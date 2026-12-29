@@ -156,7 +156,13 @@ mod tests {
 
     #[test]
     fn reordering_locked_imports_is_skipped() {
+        let source = "import c.C\nimport b.B\nimport a.A\n";
+        assert_eq!(format_line(ENTRY, source, 3), source);
+    }
+
+    #[test]
+    fn a_changed_import_moves_past_a_locked_one() {
         let source = "import b.B\nimport a.A\n";
-        assert_eq!(format_line(ENTRY, source, 2), source);
+        assert_eq!(format_line(ENTRY, source, 2), "import a.A\nimport b.B\n");
     }
 }

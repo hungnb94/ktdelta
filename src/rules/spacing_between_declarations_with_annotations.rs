@@ -64,12 +64,19 @@ mod tests {
     use crate::rules::format_line;
 
     #[test]
-    fn a_blank_line_needs_both_lines_to_allow_it() {
+    fn a_blank_line_is_not_added_between_locked_lines() {
         let source = "val a = 1\n@Foo\nval b = 2\n";
-        assert_eq!(format_line(ENTRY, source, 1), source);
-        assert_eq!(
-            format_line(ENTRY, source, 2),
-            "val a = 1\n\n@Foo\nval b = 2\n"
-        );
+        assert_eq!(format_line(ENTRY, source, 3), source);
+    }
+
+    #[test]
+    fn a_blank_line_is_added_next_to_a_changed_line() {
+        let source = "val a = 1\n@Foo\nval b = 2\n";
+        for changed in [1, 2] {
+            assert_eq!(
+                format_line(ENTRY, source, changed),
+                "val a = 1\n\n@Foo\nval b = 2\n"
+            );
+        }
     }
 }
