@@ -17,13 +17,13 @@ the same command again to update.
 
 | Variable | Effect |
 |---|---|
-| `KTDELTA_VERSION` | Install this release, like `v0.1.0`, instead of the latest one |
+| `KTDELTA_VERSION` | Install this release, like `v0.1.1`, instead of the latest one |
 | `KTDELTA_DIR` | Install into this folder instead of `~/.local/bin` |
 
 Set them for `sh`, not for `curl`:
 
 ```sh
-curl -fsSL https://github.com/hungnb94/ktdelta/releases/latest/download/install.sh | KTDELTA_VERSION=v0.1.0 sh
+curl -fsSL https://github.com/hungnb94/ktdelta/releases/latest/download/install.sh | KTDELTA_VERSION=v0.1.1 sh
 ```
 
 The archives and their `.sha256` files are also on the GitHub Releases page.
@@ -208,6 +208,20 @@ The 82 standard rules of ktlint 1.8.0 that can correct what they find. `no-unuse
 - `unnecessary-parentheses-before-trailing-lambda`
 - `when-entry-bracing`
 - `wrapping`
+
+## Versions and releases
+
+Every pull request raises the version, and merging it publishes that version. Its title follows
+[Conventional Commits](https://www.conventionalcommits.org) and decides the next version:
+
+| Title | From 0.1.1 | From 1.2.3 |
+|---|---|---|
+| `feat: ...` | 0.2.0 | 1.3.0 |
+| `fix: ...`, or `perf`, `refactor`, `docs`, `test`, `ci`, `build`, `style`, `chore`, `revert` | 0.1.2 | 1.2.4 |
+| `feat!: ...`, or `!` after any other type: a breaking change | 0.2.0 or 1.0.0 | 2.0.0 |
+
+A scope is optional, like `fix(cli): ...`. Set the version in `Cargo.toml`, then run
+`cargo update --workspace` to copy it to `Cargo.lock`.
 
 ## License
 

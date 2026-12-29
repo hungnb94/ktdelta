@@ -1,10 +1,12 @@
 #!/bin/sh
 # Installs ktdelta, or replaces the installed one.
-#   KTDELTA_VERSION  release to install, like v0.1.0
-#   KTDELTA_DIR      folder of the program, by default ~/.local/bin
+#   KTDELTA_VERSION   release to install, like v0.1.1
+#   KTDELTA_DIR       folder of the program, by default ~/.local/bin
+#   KTDELTA_RELEASES  address of the releases, by default those on GitHub
 set -eu
 
 repository=https://github.com/hungnb94/ktdelta
+releases=${KTDELTA_RELEASES:-$repository/releases}
 
 fail() {
     echo "ktdelta install: $*" >&2
@@ -93,7 +95,7 @@ main() {
     trap 'exit 1' HUP INT TERM
 
     archive=$work/$name.tar.gz
-    url=$repository/releases/download/$version/$name.tar.gz
+    url=$releases/download/$version/$name.tar.gz
     download "$url" "$archive"
     download "$url.sha256" "$archive.sha256"
     verify "$archive"
