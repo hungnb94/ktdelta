@@ -138,7 +138,9 @@ impl Parser<'_> {
                     left = self.done(marker, POSTFIX_EXPRESSION);
                     callable = false;
                 }
-                LPAR | LT | LBRACE if same_line => {
+                LPAR | LT | LBRACE | IDENTIFIER
+                    if same_line && (!self.at(IDENTIFIER) || self.at_lambda()) =>
+                {
                     let Some(call) = self.call_suffix(left, callable) else {
                         break;
                     };
@@ -202,7 +204,7 @@ impl Parser<'_> {
             return;
         }
         let reference = self.leaf_node(REFERENCE_EXPRESSION, IDENTIFIER);
-        if matches!(self.current(), LPAR | LT | LBRACE) && !self.newline_before() {
+        if (matches!(self.current(), LPAR | LT) || self.at_lambda()) && !self.newline_before() {
             self.call_suffix(reference, true);
         }
     }

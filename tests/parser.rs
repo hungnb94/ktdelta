@@ -159,3 +159,14 @@ fn a_local_property_leaves_a_plain_comment_to_its_block() {
             .starts_with("CLASS(EOL_COMMENT ")
     );
 }
+
+#[test]
+fn a_call_takes_a_labelled_trailing_lambda() {
+    for source in [
+        "val a = b.forEach outer@{ }\n",
+        "val a = forEach outer@{ }\n",
+    ] {
+        let call = first(source, SyntaxKind::CALL_EXPRESSION);
+        assert!(call.contains("LAMBDA_ARGUMENT(LABELED_EXPRESSION("), "{call}");
+    }
+}
