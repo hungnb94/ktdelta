@@ -35,9 +35,13 @@ impl Parser<'_> {
         if self.at_declaration() {
             self.declaration(true);
         } else {
-            self.statement_start = self.pos;
-            self.expression();
+            self.expression_statement();
         }
+    }
+
+    fn expression_statement(&mut self) {
+        self.statement_start = self.pos;
+        self.expression();
     }
 
     /// The body of a branch or loop: a block, a statement or nothing.
