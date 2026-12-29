@@ -163,9 +163,13 @@ pub(super) fn build(source: &str, raw: &[Token], events: Vec<Event>) -> Tree {
                 builder.skip_covered();
             }
             Step::Close => {
-                if closing.pop().is_some_and(binders::binds_trailing) {
-                    let count = binders::trailing_count(source, &builder.raw[builder.next..]);
-                    builder.trivia(count);
+                if let Some(kind) = closing.pop() {
+                    let following = &builder.raw[builder.next..];
+                    if binders::binds_all_comments(kind, closing.last().copied()) {
+                        builder.trivia(binders::all_comments_count(following));
+                    } else if binders::binds_trailing(kind) {
+                        builder.trivia(binders::trailing_count(source, following));
+                    }
                 }
                 builder.tree.finish();
             }
@@ -201,6 +205,24 @@ fn open(
     } else {
         builder.pending(next_start.unwrap_or(builder.source.len()))
     };
+    let mut pending = pending;
+    let mut opened = 0;
+    let lambda_body = (0..opens.len()).find(|&i| {
+        let parent = opens[..i].last().copied().or(parent);
+        binders::binds_all_comments(opens[i], parent)
+    });
+    if let Some(i) = lambda_body {
+        let split = binders::first_comment(pending).unwrap_or(pending.len());
+        builder.trivia(split);
+        for &kind in &opens[..=i] {
+            builder.tree.start(kind);
+        }
+        pending = &pending[split..];
+        opened = i + 1;
+        if token.is_none() && opens.len() == opened {
+            return;
+        }
+    }
     let binder = opens.iter().position(|&k| binders::binds_preceding(k));
     let split = match binder {
         Some(i) if token.is_some() || opens.len() > 1 => {
@@ -212,7 +234,7 @@ fn open(
     let bound = pending.len() - split;
     builder.trivia(split);
     let inner = binder.map_or(opens.len(), |i| i + 1);
-    for &kind in &opens[..inner] {
+    for &kind in &opens[opened..inner] {
         builder.tree.start(kind);
     }
     builder.trivia(bound);

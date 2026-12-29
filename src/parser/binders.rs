@@ -28,6 +28,30 @@ pub(super) fn binds_doc_comment_only(kind: SyntaxKind, parent: Option<SyntaxKind
     matches!(kind, PROPERTY | DESTRUCTURING_DECLARATION) && parent == Some(BLOCK)
 }
 
+/// The body of a lambda takes every comment at its edges.
+pub(super) fn binds_all_comments(kind: SyntaxKind, parent: Option<SyntaxKind>) -> bool {
+    kind == BLOCK && parent == Some(FUNCTION_LITERAL)
+}
+
+fn is_comment(kind: SyntaxKind) -> bool {
+    matches!(kind, EOL_COMMENT | BLOCK_COMMENT | KDOC)
+}
+
+pub(super) fn first_comment(trivia: &[Token]) -> Option<usize> {
+    trivia.iter().position(|t| is_comment(t.kind))
+}
+
+/// How many of the following tokens reach up to the last comment before code.
+pub(super) fn all_comments_count(following: &[Token]) -> usize {
+    following
+        .iter()
+        .take_while(|t| t.kind == WHITE_SPACE || is_comment(t.kind))
+        .enumerate()
+        .filter(|(_, t)| is_comment(t.kind))
+        .last()
+        .map_or(0, |(index, _)| index + 1)
+}
+
 pub(super) fn doc_split(trivia: &[Token]) -> Option<usize> {
     trivia.iter().rposition(|t| t.kind == KDOC)
 }
