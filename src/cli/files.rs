@@ -99,7 +99,7 @@ fn changed_below(
     found: &mut Targets,
 ) -> Result<(), FileError> {
     let real = folder.canonicalize().map_err(FileError::Read)?;
-    let RepositoryChanges { files, .. } = source
+    let RepositoryChanges { files } = source
         .repository_changes(&real, staged)
         .map_err(FileError::Git)?;
     for (path, lines) in files {

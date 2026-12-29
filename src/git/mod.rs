@@ -2,6 +2,7 @@
 
 mod cli;
 mod diff;
+#[cfg(test)]
 mod fake;
 
 use std::collections::BTreeMap;
@@ -10,6 +11,7 @@ use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
 
 pub use cli::GitCli;
+#[cfg(test)]
 pub use fake::FakeChanges;
 
 /// The changed line range of an untracked file.
@@ -18,7 +20,6 @@ pub const WHOLE_FILE: RangeInclusive<usize> = RangeInclusive::new(1, usize::MAX)
 /// The changed files of one repository.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct RepositoryChanges {
-    pub root: PathBuf,
     /// The 1-based changed line ranges per absolute path.
     pub files: BTreeMap<PathBuf, Vec<RangeInclusive<usize>>>,
 }

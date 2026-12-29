@@ -8,7 +8,6 @@ use super::{ChangeSource, GitError, RepositoryChanges};
 
 #[derive(Debug, Default)]
 pub struct FakeChanges {
-    pub root: PathBuf,
     pub working: BTreeMap<PathBuf, Vec<RangeInclusive<usize>>>,
     pub staged: BTreeMap<PathBuf, Vec<RangeInclusive<usize>>>,
     pub index: BTreeMap<PathBuf, Vec<u8>>,
@@ -35,7 +34,6 @@ impl ChangeSource for FakeChanges {
         staged: bool,
     ) -> Result<RepositoryChanges, GitError> {
         Ok(RepositoryChanges {
-            root: self.root.clone(),
             files: self.changes(staged).clone(),
         })
     }

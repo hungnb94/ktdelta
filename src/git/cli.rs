@@ -188,7 +188,7 @@ impl ChangeSource for GitCli {
                 }
             }
         }
-        Ok(RepositoryChanges { root, files })
+        Ok(RepositoryChanges { files })
     }
 
     fn staged_content(&self, file: &Path) -> Result<Vec<u8>, GitError> {
