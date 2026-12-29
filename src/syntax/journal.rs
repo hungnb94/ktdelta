@@ -2,17 +2,24 @@ use super::SyntaxKind::{self, WHITE_SPACE};
 use super::{NodeId, Tree};
 
 #[derive(Debug)]
+/// `at` is the offset the edit happened at, if it was in the attached tree.
+/// Undoing in reverse order finds the node there again.
 enum Change {
-    Inserted(NodeId),
+    Inserted {
+        node: NodeId,
+        at: Option<usize>,
+    },
     Removed {
         node: NodeId,
         parent: NodeId,
         next: Option<NodeId>,
+        at: Option<usize>,
     },
     Text {
         leaf: NodeId,
         start: u32,
         len: u32,
+        at: Option<usize>,
     },
 }
 
@@ -21,6 +28,21 @@ pub(crate) struct Journal {
     changes: Vec<Change>,
     recording: bool,
     edit: Option<TextChange>,
+    /// The revision at the last `begin`.
+    base_revision: u64,
+}
+
+impl Journal {
+    pub(super) fn is_recording(&self) -> bool {
+        self.recording
+    }
+
+    /// How far the text is still as it was at `revision`, if that was the
+    /// start of the running transaction and it has edited something.
+    pub(super) fn unchanged_prefix(&self, revision: u64) -> Option<usize> {
+        let edit = self.edit.as_ref()?;
+        (self.recording && revision == self.base_revision).then_some(edit.start)
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -76,6 +98,7 @@ impl Tree {
     pub fn begin(&mut self) -> Mark {
         self.journal.recording = true;
         self.journal.edit = None;
+        self.journal.base_revision = self.revision;
         Mark {
             changes: self.journal.changes.len(),
             revision: self.revision,
@@ -96,9 +119,25 @@ impl Tree {
         self.journal.recording = false;
         while self.journal.changes.len() > mark.changes {
             match self.journal.changes.pop() {
-                Some(Change::Inserted(node)) => self.detach(node),
-                Some(Change::Removed { node, parent, next }) => self.attach(node, parent, next),
-                Some(Change::Text { leaf, start, len }) => self.point_leaf(leaf, start, len),
+                Some(Change::Inserted { node, at }) => {
+                    self.detach(node, at);
+                }
+                Some(Change::Removed {
+                    node,
+                    parent,
+                    next,
+                    at,
+                }) => {
+                    self.attach(node, parent, next, at);
+                }
+                Some(Change::Text {
+                    leaf,
+                    start,
+                    len,
+                    at,
+                }) => {
+                    self.point_leaf(leaf, start, len, at);
+                }
                 None => break,
             }
         }
@@ -137,9 +176,11 @@ impl Tree {
             return;
         }
         self.remove(child);
-        self.attach(child, parent, before);
+        let at = self.attach(child, parent, before, None);
         if self.journal.recording {
-            self.journal.changes.push(Change::Inserted(child));
+            self.journal
+                .changes
+                .push(Change::Inserted { node: child, at });
         }
     }
 
@@ -163,11 +204,14 @@ impl Tree {
             return;
         };
         let next = self.next_sibling(node);
-        self.detach(node);
+        let at = self.detach(node, None);
         if self.journal.recording {
-            self.journal
-                .changes
-                .push(Change::Removed { node, parent, next });
+            self.journal.changes.push(Change::Removed {
+                node,
+                parent,
+                next,
+                at,
+            });
         }
     }
 
@@ -189,12 +233,13 @@ impl Tree {
         let (old_start, old_len) = (data.text_start, data.len);
         let start = self.buffer.len() as u32;
         self.buffer.push_str(text);
-        self.point_leaf(leaf, start, text.len() as u32);
+        let at = self.point_leaf(leaf, start, text.len() as u32, None);
         if self.journal.recording {
             self.journal.changes.push(Change::Text {
                 leaf,
                 start: old_start,
                 len: old_len,
+                at,
             });
         }
     }
@@ -271,10 +316,20 @@ impl Tree {
         }
     }
 
-    fn point_leaf(&mut self, leaf: NodeId, start: u32, len: u32) {
+    /// `at` is the offset of `leaf` when the caller knows it. Returns it if
+    /// the leaf is attached, as `detach` and `attach` do for their node.
+    fn point_leaf(
+        &mut self,
+        leaf: NodeId,
+        start: u32,
+        len: u32,
+        at: Option<usize>,
+    ) -> Option<usize> {
         let old_len = self.text_len(leaf);
-        if self.is_attached(leaf) {
-            let offset = self.walk_offset(leaf);
+        let offset = self
+            .is_attached(leaf)
+            .then(|| at.unwrap_or_else(|| self.walk_offset(leaf)));
+        if let Some(offset) = offset {
             if self.journal.recording {
                 TextChange::include(
                     &mut self.journal.edit,
@@ -292,15 +347,16 @@ impl Tree {
         data.len = len;
         self.resize_ancestors(leaf, old_len as u32, len);
         self.revision += 1;
+        offset
     }
 
-    fn detach(&mut self, node: NodeId) {
-        let Some(parent) = self.parent(node) else {
-            return;
-        };
+    fn detach(&mut self, node: NodeId, at: Option<usize>) -> Option<usize> {
+        let parent = self.parent(node)?;
         let len = self.text_len(node);
-        if self.is_attached(node) {
-            let offset = self.walk_offset(node);
+        let offset = self
+            .is_attached(node)
+            .then(|| at.unwrap_or_else(|| self.walk_offset(node)));
+        if let Some(offset) = offset {
             if self.journal.recording {
                 TextChange::include(&mut self.journal.edit, &self.text, offset, len, 0);
             }
@@ -321,9 +377,16 @@ impl Tree {
         data.prev = None;
         data.next = None;
         self.revision += 1;
+        offset
     }
 
-    fn attach(&mut self, node: NodeId, parent: NodeId, before: Option<NodeId>) {
+    fn attach(
+        &mut self,
+        node: NodeId,
+        parent: NodeId,
+        before: Option<NodeId>,
+        at: Option<usize>,
+    ) -> Option<usize> {
         let prev = match before {
             Some(before) => self.prev_sibling(before),
             None => self.last_child(parent),
@@ -349,8 +412,10 @@ impl Tree {
             data.summary = data.summary.union(summary);
             current = data.parent;
         }
-        if self.is_attached(node) {
-            let offset = self.walk_offset(node);
+        let offset = self
+            .is_attached(node)
+            .then(|| at.unwrap_or_else(|| self.walk_offset(node)));
+        if let Some(offset) = offset {
             if self.journal.recording {
                 TextChange::include(&mut self.journal.edit, &self.text, offset, 0, len);
             }
@@ -358,6 +423,7 @@ impl Tree {
             self.text.insert_str(offset, &text);
         }
         self.revision += 1;
+        offset
     }
 }
 
@@ -426,6 +492,38 @@ mod tests {
                 old: "b;c".to_string(),
             })
         );
+    }
+
+    #[test]
+    fn offsets_stay_right_while_a_transaction_moves_nodes() {
+        let mut tree = sample();
+        let binary = tree.first_child(tree.root()).unwrap();
+        let nodes: Vec<NodeId> = tree.descendants(tree.root()).collect();
+        let (a, c) = (leaf(&tree, 0), leaf(&tree, 4));
+        let check = |tree: &Tree| {
+            for &node in nodes.iter().filter(|&&node| tree.is_attached(node)) {
+                let mut leaves = tree.descendants(tree.root()).take_while(|&n| n != node);
+                let expected: usize = leaves
+                    .by_ref()
+                    .filter(|&n| tree.is_leaf(n))
+                    .map(|n| tree.text_len(n))
+                    .sum();
+                assert_eq!(tree.start_offset(node), expected, "{}", tree.source());
+            }
+        };
+        check(&tree);
+        let mark = tree.begin();
+        tree.replace_text(c, "dddd");
+        check(&tree);
+        tree.insert(tree.root(), binary, None);
+        check(&tree);
+        tree.replace_text(a, "");
+        check(&tree);
+        tree.insert(tree.root(), binary, Some(c));
+        check(&tree);
+        tree.rollback(mark);
+        check(&tree);
+        assert_eq!(tree.source(), "a=b;c");
     }
 
     #[test]

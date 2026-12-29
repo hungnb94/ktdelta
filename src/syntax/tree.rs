@@ -1,5 +1,6 @@
 use std::borrow::Cow;
 use std::cell::RefCell;
+use std::rc::Rc;
 
 use super::{KindSet, SyntaxKind};
 
@@ -44,7 +45,24 @@ impl NodeData {
 #[derive(Debug, Default)]
 struct OffsetCache {
     revision: u64,
-    offsets: Vec<u32>,
+    /// Counts the computations; unlike a revision it is never used twice.
+    computation: u64,
+    /// Per node, the computation that last saw it attached, and its offset.
+    offsets: Vec<(u64, u32)>,
+}
+
+impl OffsetCache {
+    /// `None` for a node that was not in the tree at the last computation.
+    fn get(&self, node: NodeId) -> Option<usize> {
+        let &(computation, offset) = self.offsets.get(node.index())?;
+        (computation == self.computation && computation > 0).then_some(offset as usize)
+    }
+}
+
+#[derive(Debug, Default)]
+struct LineCache {
+    revision: u64,
+    newlines: Rc<[usize]>,
 }
 
 /// An arena syntax tree. Leaf text points into an append-only buffer, so
@@ -58,6 +76,7 @@ pub struct Tree {
     pub(crate) journal: super::journal::Journal,
     root: NodeId,
     offsets: RefCell<OffsetCache>,
+    lines: RefCell<LineCache>,
 }
 
 impl Tree {
@@ -82,6 +101,20 @@ impl Tree {
         if cache.revision > revision {
             cache.revision = 0;
         }
+        let lines = self.lines.get_mut();
+        if lines.revision > revision {
+            lines.revision = 0;
+        }
+    }
+
+    /// The offsets of the line feeds in the source.
+    pub(crate) fn newlines(&self) -> Rc<[usize]> {
+        let mut cache = self.lines.borrow_mut();
+        if cache.revision != self.revision {
+            cache.revision = self.revision;
+            cache.newlines = self.text.match_indices('\n').map(|(at, _)| at).collect();
+        }
+        Rc::clone(&cache.newlines)
     }
 
     fn data(&self, node: NodeId) -> &NodeData {
@@ -218,15 +251,31 @@ impl Tree {
         node == self.root || self.ancestors(node).any(|n| n == self.root)
     }
 
-    /// The offset of an attached node, computed from its preceding siblings.
-    /// Prefer `start_offset` for repeated queries on an unchanged tree.
+    /// The offset of an attached node, computed from the preceding siblings
+    /// back to one that no edit since the cached offsets has moved. Prefer
+    /// `start_offset` for repeated queries on an unchanged tree.
     pub(crate) fn walk_offset(&self, node: NodeId) -> usize {
+        let cache = self.offsets.borrow();
+        if cache.revision == self.revision
+            && let Some(offset) = cache.get(node)
+        {
+            return offset;
+        }
+        let unmoved_up_to = self.journal.unchanged_prefix(cache.revision);
         let mut offset = 0;
         let mut current = node;
         while let Some(parent) = self.parent(current) {
             let mut sibling = self.prev_sibling(current);
             while let Some(s) = sibling {
-                offset += self.text_len(s);
+                let len = self.text_len(s);
+                if let Some(limit) = unmoved_up_to
+                    && len > 0
+                    && let Some(at) = cache.get(s)
+                    && at + len <= limit
+                {
+                    return offset + at + len;
+                }
+                offset += len;
                 sibling = self.prev_sibling(s);
             }
             current = parent;
@@ -235,20 +284,26 @@ impl Tree {
     }
 
     pub fn start_offset(&self, node: NodeId) -> usize {
+        // A transaction keeps the cached offsets, as it may be rolled back.
+        if self.journal.is_recording() && self.offsets.borrow().revision != self.revision {
+            return self.walk_offset(node);
+        }
         let mut cache = self.offsets.borrow_mut();
         // Nodes added without a new revision are detached and need no offset.
-        cache.offsets.resize(self.nodes.len(), 0);
+        cache.offsets.resize(self.nodes.len(), (0, 0));
         if cache.revision != self.revision {
             cache.revision = self.revision;
+            cache.computation += 1;
+            let computation = cache.computation;
             let mut offset = 0;
             for n in self.descendants(self.root) {
-                cache.offsets[n.index()] = offset;
+                cache.offsets[n.index()] = (computation, offset);
                 if self.is_leaf(n) {
                     offset += self.data(n).len;
                 }
             }
         }
-        cache.offsets[node.index()] as usize
+        cache.offsets[node.index()].1 as usize
     }
 
     pub fn end_offset(&self, node: NodeId) -> usize {
@@ -296,6 +351,7 @@ impl TreeBuilder {
             journal: Default::default(),
             root: NodeId(0),
             offsets: RefCell::default(),
+            lines: RefCell::default(),
         };
         tree.push_node(root);
         TreeBuilder {

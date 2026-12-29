@@ -190,12 +190,15 @@ impl<'a> RuleContext<'a> {
         message: impl Into<String>,
         edit: impl FnOnce(&mut Tree),
     ) -> Outcome {
-        let (line, column) = self.position(offset);
+        let newlines = self.tree.newlines();
+        let (line, column) = self.position(&newlines, offset);
+        // Lets the edit find its own offsets without walking the tree.
+        self.tree.start_offset(self.tree.root());
         let mark = self.tree.begin();
         edit(self.tree);
         let allowed = match (&mut self.locked, self.tree.changes_since(mark)) {
             (Some(locked), Some(change)) => {
-                locked.try_apply(self.tree.source(), change, !self.check_only)
+                locked.try_apply(self.tree.source(), change, &newlines, !self.check_only)
             }
             _ => true,
         };
@@ -217,18 +220,15 @@ impl<'a> RuleContext<'a> {
         }
     }
 
-    fn position(&self, offset: usize) -> (usize, usize) {
+    fn position(&self, newlines: &[usize], offset: usize) -> (usize, usize) {
         let source = self.tree.source();
         let mut offset = offset.min(source.len());
         while !source.is_char_boundary(offset) {
             offset -= 1;
         }
-        let before = &source[..offset];
-        let line_start = before.rfind('\n').map_or(0, |newline| newline + 1);
-        (
-            before.matches('\n').count() + 1,
-            utf16_len(&before[line_start..]) + 1,
-        )
+        let line = newlines.partition_point(|&newline| newline < offset);
+        let line_start = line.checked_sub(1).map_or(0, |last| newlines[last] + 1);
+        (line + 1, utf16_len(&source[line_start..offset]) + 1)
     }
 }
 

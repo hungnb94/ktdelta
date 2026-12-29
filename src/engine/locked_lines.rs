@@ -37,7 +37,14 @@ impl LockedLines {
     /// Whether `change`, already applied to give `text`, keeps every locked
     /// line present, in order and with no line added between adjacent ones.
     /// The lines are renumbered only if it does and `keep` is set.
-    pub fn try_apply(&mut self, text: &str, change: &TextChange, keep: bool) -> bool {
+    /// `old_newlines` are the line feed offsets from before the change.
+    pub fn try_apply(
+        &mut self,
+        text: &str,
+        change: &TextChange,
+        old_newlines: &[usize],
+        keep: bool,
+    ) -> bool {
         let line_start = |at: usize| text[..at].rfind('\n').map_or(0, |newline| newline + 1);
         let line_end = |at: usize| {
             text[at..]
@@ -59,7 +66,8 @@ impl LockedLines {
         .concat();
         let old: Vec<&str> = lines(&old_text).collect();
         let new: Vec<&str> = lines(&text[from..to]).collect();
-        let first = text[..from].matches('\n').count();
+        // Nothing before `from` changed, so the old offsets still count there.
+        let first = old_newlines.partition_point(|&newline| newline < from);
         let end = (first + old.len()).min(self.origins.len());
         let flags = &self.origins[first.min(end)..end];
         let at_start = first == 0;
