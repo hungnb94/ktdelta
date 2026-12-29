@@ -192,10 +192,10 @@ fn lex_line(line: &str, state: &mut BlockState, builder: &mut Builder) {
         .into_iter()
         .find(|fence| content.starts_with(fence) && !content[3..].contains(fence));
 
-    if content.starts_with('@') {
-        let name_len = 1 + content[1..]
+    if let Some(tag) = content.strip_prefix('@') {
+        let name_len = 1 + tag
             .find(|c: char| !(c.is_alphanumeric() || c == '_'))
-            .unwrap_or(content.len() - 1);
+            .unwrap_or(tag.len());
         if name_len > 1 {
             if leading > 0 {
                 builder.space(leading);
@@ -290,8 +290,8 @@ fn lex_inline(text: &str, builder: &mut Builder) {
 fn link_at(text: &str) -> Option<(KDocElement, usize)> {
     let close = text.find(']')?;
     let after = &text[close + 1..];
-    if after.starts_with('(') {
-        let end = close + 2 + after[1..].find(')')?;
+    if let Some(target) = after.strip_prefix('(') {
+        let end = close + 2 + target.find(')')?;
         return Some((Token(KDOC_MARKDOWN_INLINE_LINK, end + 1), end + 1));
     }
     if after.starts_with('[') {

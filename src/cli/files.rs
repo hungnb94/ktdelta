@@ -158,13 +158,13 @@ mod tests {
     fn a_folder_stands_for_its_changed_files() {
         let folder = std::env::temp_dir().canonicalize().unwrap();
         let mut fake = FakeChanges::default();
-        fake.working.insert(folder.join("x/a.kt"), vec![1..=2]);
-        fake.working.insert(folder.join(".x/b.kt"), vec![1..=1]);
-        fake.working.insert(folder.join("x/c.txt"), vec![1..=1]);
+        fake.working.insert(folder.join("x/a.kt"), vec![RangeInclusive::new(1, 2)]);
+        fake.working.insert(folder.join(".x/b.kt"), vec![RangeInclusive::new(1, 1)]);
+        fake.working.insert(folder.join("x/c.txt"), vec![RangeInclusive::new(1, 1)]);
         let (targets, _) = plan(std::slice::from_ref(&folder), Some(&fake), false);
         assert_eq!(
             targets,
-            vec![Target::Lines(folder.join("x/a.kt"), vec![1..=2])]
+            vec![Target::Lines(folder.join("x/a.kt"), vec![RangeInclusive::new(1, 2)])]
         );
     }
 }

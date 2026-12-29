@@ -165,17 +165,16 @@ impl FunctionLiteral {
         if let Some(previous) = tree.prev_code_sibling(block) {
             match tree.kind(previous) {
                 ARROW => self.wrap_after_arrow(previous, cx),
-                LBRACE => {
+                LBRACE
                     if tree
                         .next_leaf(previous)
-                        .is_none_or(|n| !tree.is_white_space_with_newline(n))
-                    {
-                        let text = self.indent.child_indent_of(tree, previous);
-                        let at = tree.start_offset(previous);
-                        let _ = cx.fix(at, "Newline expected after opening brace", |tree| {
-                            tree.upsert_whitespace_after(previous, &text);
-                        });
-                    }
+                        .is_none_or(|n| !tree.is_white_space_with_newline(n)) =>
+                {
+                    let text = self.indent.child_indent_of(tree, previous);
+                    let at = tree.start_offset(previous);
+                    let _ = cx.fix(at, "Newline expected after opening brace", |tree| {
+                        tree.upsert_whitespace_after(previous, &text);
+                    });
                 }
                 _ => {}
             }

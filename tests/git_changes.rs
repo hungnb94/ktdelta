@@ -1,3 +1,4 @@
+use std::ops::RangeInclusive;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -63,7 +64,7 @@ fn modified_and_added_lines_are_changes_and_the_index_is_not_written() {
     repository.commit();
     repository.write("a.kt", "val a = 1\nval b = 3\nval c = 4\n");
     let index = fs::read(repository.path().join(".git/index")).unwrap();
-    assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![2..=3]);
+    assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![RangeInclusive::new(2, 3)]);
     assert_eq!(GitCli.file_changes(&file, true).unwrap(), Vec::new());
     assert_eq!(
         fs::read(repository.path().join(".git/index")).unwrap(),
@@ -92,9 +93,9 @@ fn a_renamed_file_keeps_its_unchanged_lines() {
     repository.commit();
     repository.git(&["mv", "old.kt", "new é.kt"]);
     let file = repository.write("new é.kt", &format!("{lines}val z = 0\n"));
-    assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![21..=21]);
+    assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![RangeInclusive::new(21, 21)]);
     let changes = GitCli.repository_changes(repository.path(), false).unwrap();
-    assert_eq!(changes.files.get(&file), Some(&vec![21..=21]));
+    assert_eq!(changes.files.get(&file), Some(&vec![RangeInclusive::new(21, 21)]));
 }
 
 #[test]
@@ -105,7 +106,7 @@ fn staged_content_and_lines_ignore_the_working_file() {
     repository.write("a.kt", "val a = 2\n");
     repository.git(&["add", "a.kt"]);
     repository.write("a.kt", "val a = 2\nval b = 3\n");
-    assert_eq!(GitCli.file_changes(&file, true).unwrap(), vec![1..=1]);
+    assert_eq!(GitCli.file_changes(&file, true).unwrap(), vec![RangeInclusive::new(1, 1)]);
     assert_eq!(GitCli.staged_content(&file).unwrap(), b"val a = 2\n");
 }
 
@@ -114,7 +115,7 @@ fn without_a_commit_every_staged_line_is_new() {
     let repository = Repository::new();
     let file = repository.write("a.kt", "val a = 1\nval b = 2\n");
     repository.git(&["add", "a.kt"]);
-    assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![1..=2]);
+    assert_eq!(GitCli.file_changes(&file, false).unwrap(), vec![RangeInclusive::new(1, 2)]);
 }
 
 #[test]

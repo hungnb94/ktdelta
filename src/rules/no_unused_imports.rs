@@ -332,6 +332,8 @@ impl Rule for NoUnusedImports {
 
 #[cfg(test)]
 mod tests {
+    use std::ops::RangeInclusive;
+
     use super::*;
     use crate::editorconfig::Config;
     use crate::engine::run_format;
@@ -342,7 +344,7 @@ mod tests {
             "enabled".to_string(),
         )]);
         let config = Config::from_properties(&properties);
-        run_format(&[ENTRY], source, &config, Some(&[changed..=changed]))
+        run_format(&[ENTRY], source, &config, Some(&[RangeInclusive::new(changed, changed)]))
             .unwrap()
             .output
     }

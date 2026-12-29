@@ -359,7 +359,7 @@ mod tests {
     #[test]
     fn changed_lines_mode_leaves_other_lines_alone() {
         assert_eq!(
-            format("val a =  1\r\nval b =  2\r\n", Some(&[2..=2])),
+            format("val a =  1\r\nval b =  2\r\n", Some(&[RangeInclusive::new(2, 2)])),
             "val a =  1\r\nval b = 2\r\n"
         );
     }
@@ -367,7 +367,7 @@ mod tests {
     #[test]
     fn checking_reports_only_what_formatting_would_fix() {
         let source = "val a =  1\nval b =  2\n";
-        let found = run_check(RULES, source, &Config::default(), Some(&[2..=2])).unwrap();
+        let found = run_check(RULES, source, &Config::default(), Some(&[RangeInclusive::new(2, 2)])).unwrap();
         assert_eq!(found.len(), 1);
         assert_eq!((found[0].line, found[0].column), (2, 8));
     }

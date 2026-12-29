@@ -182,8 +182,10 @@ pub fn registry() -> &'static [RuleEntry] {
 /// Formats `source` with one rule, allowing changes to line `changed` only.
 #[cfg(test)]
 pub(crate) fn format_line(entry: RuleEntry, source: &str, changed: usize) -> String {
+    use std::ops::RangeInclusive;
+
     let config = crate::editorconfig::Config::default();
-    crate::engine::run_format(&[entry], source, &config, Some(&[changed..=changed]))
+    crate::engine::run_format(&[entry], source, &config, Some(&[RangeInclusive::new(changed, changed)]))
         .unwrap()
         .output
 }

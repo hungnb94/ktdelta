@@ -174,33 +174,33 @@ mod tests {
 
     #[test]
     fn edits_inside_a_changed_line_apply() {
-        assert_eq!(fix("a\nb c\nd\n", &[2..=2], set(3, "  ")), "a\nb  c\nd\n");
+        assert_eq!(fix("a\nb c\nd\n", &[RangeInclusive::new(2, 2)], set(3, "  ")), "a\nb  c\nd\n");
     }
 
     #[test]
     fn splitting_a_changed_line_applies_and_a_locked_one_does_not() {
-        assert_eq!(fix("a\nb c\nd\n", &[2..=2], set(3, "\n")), "a\nb\nc\nd\n");
-        assert_eq!(fix("a\nb c\nd\n", &[1..=1], set(3, "\n")), "a\nb c\nd\n");
+        assert_eq!(fix("a\nb c\nd\n", &[RangeInclusive::new(2, 2)], set(3, "\n")), "a\nb\nc\nd\n");
+        assert_eq!(fix("a\nb c\nd\n", &[RangeInclusive::new(1, 1)], set(3, "\n")), "a\nb c\nd\n");
     }
 
     #[test]
     fn joining_with_a_locked_line_is_skipped() {
-        assert_eq!(fix("a\nb\n", &[1..=1], set(1, " ")), "a\nb\n");
-        assert_eq!(fix("a\nb\n", &[2..=2], set(1, " ")), "a\nb\n");
-        assert_eq!(fix("a\nb\n", &[1..=2], set(1, " ")), "a b\n");
+        assert_eq!(fix("a\nb\n", &[RangeInclusive::new(1, 1)], set(1, " ")), "a\nb\n");
+        assert_eq!(fix("a\nb\n", &[RangeInclusive::new(2, 2)], set(1, " ")), "a\nb\n");
+        assert_eq!(fix("a\nb\n", &[RangeInclusive::new(1, 2)], set(1, " ")), "a b\n");
     }
 
     #[test]
     fn blank_lines_next_to_locked_lines() {
-        assert_eq!(fix("a\n\n\nb\n", &[2..=2], set(1, "\n\n")), "a\n\nb\n");
+        assert_eq!(fix("a\n\n\nb\n", &[RangeInclusive::new(2, 2)], set(1, "\n\n")), "a\n\nb\n");
         assert_eq!(fix("a\n\nb\n", &[], set(1, "\n")), "a\n\nb\n");
-        assert_eq!(fix("a\n\nb\n", &[2..=2], set(1, "\n")), "a\nb\n");
+        assert_eq!(fix("a\n\nb\n", &[RangeInclusive::new(2, 2)], set(1, "\n")), "a\nb\n");
     }
 
     #[test]
     fn a_line_cannot_be_added_between_locked_lines() {
-        assert_eq!(fix("a\nb\nc\n", &[3..=3], set(1, "\n\n")), "a\nb\nc\n");
-        assert_eq!(fix("a\nb\nc\n", &[1..=1], set(3, "\n\n")), "a\nb\nc\n");
+        assert_eq!(fix("a\nb\nc\n", &[RangeInclusive::new(3, 3)], set(1, "\n\n")), "a\nb\nc\n");
+        assert_eq!(fix("a\nb\nc\n", &[RangeInclusive::new(1, 1)], set(3, "\n\n")), "a\nb\nc\n");
     }
 
     #[test]
@@ -209,13 +209,13 @@ mod tests {
             let newline = tree.new_leaf(WHITE_SPACE, "\n");
             tree.insert(tree.root(), newline, None);
         };
-        assert_eq!(fix("a\nb", &[1..=1], add_newline), "a\nb");
-        assert_eq!(fix("a\nb", &[2..=2], add_newline), "a\nb\n");
+        assert_eq!(fix("a\nb", &[RangeInclusive::new(1, 1)], add_newline), "a\nb");
+        assert_eq!(fix("a\nb", &[RangeInclusive::new(2, 2)], add_newline), "a\nb\n");
     }
 
     #[test]
     fn the_final_pass_detects_a_changed_locked_line() {
-        let locked = LockedLines::new("a\nb\n", &[1..=1]);
+        let locked = LockedLines::new("a\nb\n", &[RangeInclusive::new(1, 1)]);
         assert!(locked.verify("a\nb\n", "x\nb\n"));
         assert!(!locked.verify("a\nb\n", "a\nx\n"));
         assert!(!locked.verify("a\nb\n", "a\n"));
