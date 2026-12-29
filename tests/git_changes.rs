@@ -1,65 +1,14 @@
+mod common;
+
 use std::fs;
 use std::ops::RangeInclusive;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
+use common::Folder;
 use ktdelta::git::{ChangeSource, GitCli, WHOLE_FILE};
-
-struct Repository(PathBuf);
-
-impl Repository {
-    fn new() -> Repository {
-        static COUNT: AtomicUsize = AtomicUsize::new(0);
-        let number = COUNT.fetch_add(1, Ordering::Relaxed);
-        let path =
-            std::env::temp_dir().join(format!("ktdelta-git-{}-{number}", std::process::id()));
-        let _ = fs::remove_dir_all(&path);
-        fs::create_dir_all(&path).unwrap();
-        let repository = Repository(path.canonicalize().unwrap());
-        repository.git(&["init", "-q"]);
-        repository.git(&["config", "user.email", "test@example.com"]);
-        repository.git(&["config", "user.name", "test"]);
-        repository.git(&["config", "commit.gpgsign", "false"]);
-        repository
-    }
-
-    fn git(&self, arguments: &[&str]) {
-        let status = Command::new("git")
-            .arg("-C")
-            .arg(&self.0)
-            .args(arguments)
-            .status()
-            .unwrap();
-        assert!(status.success(), "git {arguments:?}");
-    }
-
-    fn write(&self, name: &str, content: &str) -> PathBuf {
-        let path = self.0.join(name);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, content).unwrap();
-        path
-    }
-
-    fn commit(&self) {
-        self.git(&["add", "-A"]);
-        self.git(&["commit", "-qm", "change"]);
-    }
-
-    fn path(&self) -> &Path {
-        &self.0
-    }
-}
-
-impl Drop for Repository {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
 
 #[test]
 fn modified_and_added_lines_are_changes_and_the_index_is_not_written() {
-    let repository = Repository::new();
+    let repository = Folder::repository();
     let file = repository.write("a.kt", "val a = 1\nval b = 2\n");
     repository.commit();
     repository.write("a.kt", "val a = 1\nval b = 3\nval c = 4\n");
@@ -77,7 +26,7 @@ fn modified_and_added_lines_are_changes_and_the_index_is_not_written() {
 
 #[test]
 fn untracked_files_are_whole_and_ignored_ones_are_not_listed() {
-    let repository = Repository::new();
+    let repository = Folder::repository();
     repository.write(".gitignore", "ignored.kt\n");
     repository.commit();
     let new = repository.write("sub/new file é.kt", "val a = 1\n");
@@ -90,7 +39,7 @@ fn untracked_files_are_whole_and_ignored_ones_are_not_listed() {
 
 #[test]
 fn a_renamed_file_keeps_its_unchanged_lines() {
-    let repository = Repository::new();
+    let repository = Folder::repository();
     let lines: String = (0..20).map(|i| format!("val a{i} = {i}\n")).collect();
     repository.write("old.kt", &lines);
     repository.commit();
@@ -109,7 +58,7 @@ fn a_renamed_file_keeps_its_unchanged_lines() {
 
 #[test]
 fn staged_content_and_lines_ignore_the_working_file() {
-    let repository = Repository::new();
+    let repository = Folder::repository();
     let file = repository.write("a.kt", "val a = 1\n");
     repository.commit();
     repository.write("a.kt", "val a = 2\n");
@@ -124,7 +73,7 @@ fn staged_content_and_lines_ignore_the_working_file() {
 
 #[test]
 fn without_a_commit_every_staged_line_is_new() {
-    let repository = Repository::new();
+    let repository = Folder::repository();
     let file = repository.write("a.kt", "val a = 1\nval b = 2\n");
     repository.git(&["add", "a.kt"]);
     assert_eq!(
@@ -135,10 +84,7 @@ fn without_a_commit_every_staged_line_is_new() {
 
 #[test]
 fn outside_a_repository_is_an_error() {
-    let folder = std::env::temp_dir().join(format!("ktdelta-no-git-{}", std::process::id()));
-    fs::create_dir_all(&folder).unwrap();
-    let file = folder.join("a.kt");
-    fs::write(&file, "val a = 1\n").unwrap();
+    let folder = Folder::new();
+    let file = folder.write("a.kt", "val a = 1\n");
     assert!(GitCli.file_changes(&file, false).is_err());
-    let _ = fs::remove_dir_all(&folder);
 }

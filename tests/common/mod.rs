@@ -52,10 +52,11 @@ impl Folder {
         self.git(&["commit", "-qm", "change"]);
     }
 
-    pub fn write(&self, name: &str, content: &str) {
+    pub fn write(&self, name: &str, content: &str) -> PathBuf {
         let path = self.0.join(name);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(path, content).unwrap();
+        fs::write(&path, content).unwrap();
+        path
     }
 
     pub fn read(&self, name: &str) -> String {
