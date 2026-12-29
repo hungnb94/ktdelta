@@ -192,16 +192,13 @@ fn lex_line(line: &str, state: &mut BlockState, builder: &mut Builder) {
         .into_iter()
         .find(|fence| content.starts_with(fence) && !content[3..].contains(fence));
 
+    if leading > 0 {
+        builder.push(Token(KDOC_TEXT, leading));
+    }
     if let Some(name) = tag_name(content) {
-        if leading > 0 {
-            builder.space(leading);
-        }
         builder.open_tag(name);
         lex_after_tag(name, &content[name.len()..], builder);
         return;
-    }
-    if leading > 0 {
-        builder.push(Token(KDOC_TEXT, leading));
     }
     lex_inline(content, builder);
 }
