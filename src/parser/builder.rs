@@ -221,7 +221,11 @@ fn open(
             return;
         }
     }
-    let binder = opens.iter().position(|&k| binders::binds_preceding(k));
+    let binder = (0..opens.len()).find(|&i| {
+        let outer = ancestors.iter().chain(&opens[..i]).rev().nth(1).copied();
+        binders::binds_preceding(opens[i])
+            && (opens[i] != VALUE_PARAMETER || binders::is_declared_parameter(parent_of(i), outer))
+    });
     let split = match binder {
         Some(i) if token.is_some() || opens.len() > 1 => {
             declaration_split(builder, opens[i], parent_of(i), pending)

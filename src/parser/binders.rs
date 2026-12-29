@@ -20,6 +20,12 @@ pub(super) fn binds_preceding(kind: SyntaxKind) -> bool {
     )
 }
 
+/// Whether a parameter is one of a parenthesized list, not of a lambda or a
+/// `for` loop.
+pub(super) fn is_declared_parameter(list: Option<SyntaxKind>, owner: Option<SyntaxKind>) -> bool {
+    list == Some(VALUE_PARAMETER_LIST) && owner != Some(FUNCTION_LITERAL)
+}
+
 pub(super) fn binds_trailing(kind: SyntaxKind) -> bool {
     kind == IMPORT_DIRECTIVE || (binds_preceding(kind) && kind != VALUE_PARAMETER)
 }
