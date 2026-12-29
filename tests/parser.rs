@@ -228,3 +228,36 @@ fn a_nullable_receiver_of_a_function_type_splits_the_safe_access_token() {
         assert_eq!(function, receiver, "{source:?}");
     }
 }
+
+#[test]
+fn a_call_takes_an_annotated_trailing_lambda() {
+    for source in [
+        "val a = setContent @Composable { }\n",
+        "val a = b.setContent @Composable { }\n",
+        "val a = f(x) @Composable { }\n",
+        "val a = f @A @B(1) { }\n",
+        "val a = f @Composable content@{ }\n",
+        "val a = f(x)\n@Composable { }\n",
+    ] {
+        let call = first(source, SyntaxKind::CALL_EXPRESSION);
+        assert!(
+            call.contains("LAMBDA_ARGUMENT(ANNOTATED_EXPRESSION(ANNOTATION_ENTRY("),
+            "{source:?}: {call}"
+        );
+    }
+}
+
+#[test]
+fn an_annotation_on_the_next_line_starts_the_next_statement() {
+    for source in [
+        "fun f() {\n    g()\n    @Suppress(\"a\")\n    val b = 1\n}\n",
+        "fun f() {\n    g\n    @Ann { }\n}\n",
+        "fun f() {\n    g()\n    @Ann\n    h()\n}\n",
+    ] {
+        let tree = parsed(source);
+        let lambda = tree
+            .descendants(tree.root())
+            .find(|&node| tree.kind(node) == SyntaxKind::LAMBDA_ARGUMENT);
+        assert!(lambda.is_none(), "{source:?}");
+    }
+}

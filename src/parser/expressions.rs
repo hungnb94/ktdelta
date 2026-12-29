@@ -139,8 +139,9 @@ impl Parser<'_> {
                     left = self.done(marker, POSTFIX_EXPRESSION);
                     callable = false;
                 }
-                LPAR | LT | LBRACE | IDENTIFIER
-                    if same_line && (!self.at(IDENTIFIER) || self.at_lambda()) =>
+                LPAR | LT | LBRACE | IDENTIFIER | AT
+                    if same_line
+                        && (!matches!(self.current(), IDENTIFIER | AT) || self.at_lambda()) =>
                 {
                     let Some(call) = self.call_suffix(left, callable) else {
                         break;

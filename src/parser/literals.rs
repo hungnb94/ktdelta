@@ -82,16 +82,28 @@ impl Parser<'_> {
     }
 
     pub(super) fn at_lambda(&self) -> bool {
-        !self.brace_opens_class_body
-            && (self.at(LBRACE)
-                || self.at(IDENTIFIER)
-                    && self.nth(1) == AT
-                    && self.glued(1)
-                    && self.nth(2) == LBRACE)
+        if self.brace_opens_class_body {
+            return false;
+        }
+        let mut n = 0;
+        while self.nth(n) == AT {
+            match self.after_annotation(n) {
+                Some(after) => n = after,
+                None => return false,
+            }
+        }
+        if self.nth(n) == IDENTIFIER && self.nth(n + 1) == AT && self.glued(n + 1) {
+            n += 2;
+        }
+        self.nth(n) == LBRACE
     }
 
     pub(super) fn lambda_argument(&mut self) {
         let argument = self.start();
+        let annotated = self.at(AT).then(|| self.start());
+        while self.at(AT) {
+            self.annotation();
+        }
         if self.at(LBRACE) {
             self.lambda();
         } else {
@@ -104,6 +116,9 @@ impl Parser<'_> {
             self.done(qualifier, LABEL_QUALIFIER);
             self.lambda();
             self.done(labeled, LABELED_EXPRESSION);
+        }
+        if let Some(annotated) = annotated {
+            self.done(annotated, ANNOTATED_EXPRESSION);
         }
         self.done(argument, LAMBDA_ARGUMENT);
     }

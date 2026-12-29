@@ -46,7 +46,7 @@ impl Parser<'_> {
     }
 
     /// The position following the annotation starting at position `at`.
-    fn after_annotation(&self, at: usize) -> Option<usize> {
+    pub(super) fn after_annotation(&self, at: usize) -> Option<usize> {
         let mut n = at + 1;
         if self.nth(n + 1) == COLON {
             n += 2;
