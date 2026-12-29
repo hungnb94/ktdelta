@@ -2,13 +2,48 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      published: ${{ steps.version.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version and look for its release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sh scripts/package-version.sh < Cargo.toml)
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft | not) | .tag_name')
+          published=false
+          if grep -Fqx "v$version" <<< "$tags"; then
+            published=true
+            echo "::notice::v$version is already released"
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+      - name: Name the release in its install script
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir dist
+          sed "s/@TAG@/$TAG/" install.sh > dist/install.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: install-script
+          path: dist/install.sh
+
   build:
+    needs: plan
+    if: needs.plan.outputs.published == 'false'
     strategy:
       matrix:
         include:
@@ -22,6 +57,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       TARGET: ${{ matrix.target }}
+      TAG: ${{ needs.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - run: rustup target add "$TARGET"
@@ -34,7 +70,7 @@ jobs:
           codesign --verify --strict --verbose "$binary"
       - name: Package
         run: |
-          name="ktdelta-$GITHUB_REF_NAME-$TARGET"
+          name="ktdelta-$TAG-$TARGET"
           mkdir -p "dist/$name"
           cp "target/$TARGET/release/ktdelta" README.md LICENSE NOTICE "dist/$name"
           cd dist
@@ -47,22 +83,45 @@ jobs:
             dist/*.tar.gz
             dist/*.sha256
 
+  install:
+    needs: [plan, build]
+    strategy:
+      matrix:
+        os: [macos-15-intel, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: releases/download/${{ needs.plan.outputs.tag }}
+          merge-multiple: true
+      - name: Install from the files to publish
+        run: |
+          export KTDELTA_RELEASES="file://$PWD/releases"
+          export KTDELTA_DIR="$RUNNER_TEMP/bin"
+          sh < "releases/download/$TAG/install.sh"
+          test "$("$KTDELTA_DIR/ktdelta" --version)" = "ktdelta ${TAG#v}"
+
   publish:
-    needs: build
+    needs: [plan, install]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.plan.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Name the release in its install script
-        run: sed "s/@TAG@/$GITHUB_REF_NAME/" install.sh > dist/install.sh
-      - name: Attach to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$GITHUB_REF_NAME" dist/*
-          --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+      - name: Publish the release
+        run: |
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft | not) | .tag_name')
+          newest=$(printf '%s\n' "$tags" "$TAG" | sort -V | tail -n 1)
+          latest=false
+          [ "$newest" != "$TAG" ] || latest=true
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --generate-notes --latest="$latest"
