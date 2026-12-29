@@ -346,17 +346,7 @@ impl Parser<'_> {
         };
         let index = self.pos + dot;
         if self.tokens[index].kind == SAFE_ACCESS {
-            let both = self.tokens[index];
-            let mut question = both;
-            question.kind = QUEST;
-            question.len = 1;
-            let mut point = both;
-            point.kind = DOT;
-            point.start += 1;
-            point.len = 1;
-            point.glued = true;
-            point.newline_before = false;
-            self.tokens.splice(index..=index, [question, point]);
+            self.split_safe_access(index);
         }
         let end = index + usize::from(self.tokens[index].kind == QUEST);
         let previous = std::mem::replace(&mut self.receiver_end, end);

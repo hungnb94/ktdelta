@@ -71,6 +71,19 @@ impl Parser<'_> {
         }
     }
 
+    /// Splits the `?.` token at `index` into `?` and `.`.
+    pub(super) fn split_safe_access(&mut self, index: usize) {
+        let mut question = self.tokens[index];
+        question.kind = QUEST;
+        question.len = 1;
+        let mut point = question;
+        point.kind = DOT;
+        point.start += 1;
+        point.glued = true;
+        point.newline_before = false;
+        self.tokens.splice(index..=index, [question, point]);
+    }
+
     fn type_element(&mut self) {
         let mut marker = self.start();
         let mut base = None;
