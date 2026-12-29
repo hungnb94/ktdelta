@@ -280,4 +280,21 @@ mod tests {
         assert_eq!(tree.source(), "a\nb c");
         assert_eq!(found.len(), 1);
     }
+
+    #[test]
+    fn a_skipped_fix_keeps_the_revision_and_no_offsets_of_the_edit() {
+        let (mut tree, config, mut found) = (tree(), Config::default(), Vec::new());
+        let revision = tree.revision();
+        let last = tree.children(tree.root()).nth(4).unwrap();
+        let mut cx = RuleContext::new(&mut tree, &config, "test", &mut found).check_only();
+        let outcome = cx.fix(3, "wide", |tree| {
+            widen(tree);
+            assert_eq!(tree.start_offset(last), 5);
+        });
+        assert_eq!(outcome, Outcome::Skipped);
+        assert_eq!(tree.revision(), revision);
+        let first = tree.children(tree.root()).next().unwrap();
+        tree.replace_text(first, "aaa");
+        assert_eq!(tree.start_offset(last), 6);
+    }
 }

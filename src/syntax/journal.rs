@@ -26,7 +26,10 @@ pub(crate) struct Journal {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct Mark(usize);
+pub struct Mark {
+    changes: usize,
+    revision: u64,
+}
 
 /// The one byte range that covers every text edit of a transaction: `old`
 /// stood where the current text now has `start..new_end`.
@@ -76,7 +79,10 @@ impl Tree {
     pub fn begin(&mut self) -> Mark {
         self.journal.recording = true;
         self.journal.edit = None;
-        Mark(self.journal.changes.len())
+        Mark {
+            changes: self.journal.changes.len(),
+            revision: self.revision,
+        }
     }
 
     /// The text range changed since `begin`, if any text was touched.
@@ -85,14 +91,14 @@ impl Tree {
     }
 
     pub fn commit(&mut self, mark: Mark) {
-        self.journal.changes.truncate(mark.0);
+        self.journal.changes.truncate(mark.changes);
         self.journal.recording = !self.journal.changes.is_empty();
         self.journal.edit = None;
     }
 
     pub fn rollback(&mut self, mark: Mark) {
         self.journal.recording = false;
-        while self.journal.changes.len() > mark.0 {
+        while self.journal.changes.len() > mark.changes {
             match self.journal.changes.pop() {
                 Some(Change::Inserted(node)) => self.detach(node),
                 Some(Change::Removed { node, parent, next }) => self.attach(node, parent, next),
@@ -100,8 +106,9 @@ impl Tree {
                 None => break,
             }
         }
-        self.journal.recording = mark.0 > 0;
+        self.journal.recording = mark.changes > 0;
         self.journal.edit = None;
+        self.restore_revision(mark.revision);
     }
 
     pub fn new_node(&mut self, kind: SyntaxKind) -> NodeId {

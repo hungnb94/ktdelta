@@ -12,10 +12,34 @@ use std::time::{Duration, Instant};
 const FILES: usize = 4356;
 const WARM_UPS: usize = 5;
 const RUNS: usize = 50;
-/// Lines of the measured file and the median it must stay under.
-const TARGETS: [(usize, Duration); 2] = [
-    (500, Duration::from_millis(20)),
-    (5_000, Duration::from_millis(100)),
+struct Target {
+    class: &'static str,
+    lines: usize,
+    /// Spaces per level. Anything but 4 gives a violation on nearly every line.
+    indent: usize,
+    /// The median it must stay under.
+    limit: Duration,
+}
+
+const TARGETS: [Target; 3] = [
+    Target {
+        class: "Large500",
+        lines: 500,
+        indent: 4,
+        limit: Duration::from_millis(20),
+    },
+    Target {
+        class: "Large5000",
+        lines: 5_000,
+        indent: 4,
+        limit: Duration::from_millis(100),
+    },
+    Target {
+        class: "Indented5000",
+        lines: 5_000,
+        indent: 2,
+        limit: Duration::from_millis(100),
+    },
 ];
 
 fn git(folder: &Path, arguments: &[&str]) {
@@ -51,6 +75,19 @@ fn kotlin(name: &str, lines: usize) -> String {
     text
 }
 
+impl Target {
+    fn content(&self) -> String {
+        kotlin(self.class, self.lines)
+            .lines()
+            .map(|line| {
+                let code = line.trim_start_matches(' ');
+                let level = (line.len() - code.len()) / 4;
+                format!("{}{code}\n", " ".repeat(level * self.indent))
+            })
+            .collect()
+    }
+}
+
 /// The file with a badly spaced line in the middle.
 fn edited(content: &str) -> String {
     let mut lines: Vec<&str> = content.lines().collect();
@@ -71,10 +108,10 @@ fn generate(root: &Path) {
         .expect("file");
     }
     fs::write(root.join(".editorconfig"), "root = true\n").expect("editorconfig");
-    for (lines, _) in TARGETS {
+    for target in TARGETS {
         fs::write(
-            root.join(format!("Large{lines}.kt")),
-            kotlin(&format!("Large{lines}"), lines),
+            root.join(format!("{}.kt", target.class)),
+            target.content(),
         )
         .expect("large file");
     }
@@ -156,17 +193,21 @@ fn synthetic() -> ExitCode {
     let root = env::temp_dir().join(format!("ktdelta-bench-{}", std::process::id()));
     generate(&root);
     let mut failed = false;
-    for (lines, limit) in TARGETS {
-        let file = PathBuf::from(format!("Large{lines}.kt"));
+    for target in TARGETS {
+        let file = PathBuf::from(format!("{}.kt", target.class));
         let path = root.join(&file);
-        let content = edited(&kotlin(&format!("Large{lines}"), lines));
+        let content = edited(&target.content());
         let restore = || fs::write(&path, &content).expect("restore");
         let times = measure(ktdelta(&root, "format", &file), restore);
-        report(&format!("format {lines} lines"), times);
+        let label = format!(
+            "format {} lines, indent {}",
+            target.lines, target.indent
+        );
+        report(&label, times);
         restore();
         git_commands(&root, &file);
-        if times.0 >= limit {
-            println!("  over the limit of {limit:?}");
+        if times.0 >= target.limit {
+            println!("  over the limit of {:?}", target.limit);
             failed = true;
         }
     }

@@ -75,6 +75,16 @@ impl Tree {
         self.revision
     }
 
+    /// For a tree that is again as it was at `revision`.
+    pub(super) fn restore_revision(&mut self, revision: u64) {
+        self.revision = revision;
+        let cache = self.offsets.get_mut();
+        // The later numbers will be used again, for other trees.
+        if cache.revision > revision {
+            cache.revision = 0;
+        }
+    }
+
     fn data(&self, node: NodeId) -> &NodeData {
         &self.nodes[node.index()]
     }
@@ -228,10 +238,10 @@ impl Tree {
     /// The byte offset of an attached node in the file.
     pub fn start_offset(&self, node: NodeId) -> usize {
         let mut cache = self.offsets.borrow_mut();
-        if cache.revision != self.revision || cache.offsets.len() != self.nodes.len() {
+        // Nodes added without a new revision are detached and need no offset.
+        cache.offsets.resize(self.nodes.len(), 0);
+        if cache.revision != self.revision {
             cache.revision = self.revision;
-            cache.offsets.clear();
-            cache.offsets.resize(self.nodes.len(), 0);
             let mut offset = 0;
             for n in self.descendants(self.root) {
                 cache.offsets[n.index()] = offset;
