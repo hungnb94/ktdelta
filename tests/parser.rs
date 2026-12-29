@@ -209,3 +209,22 @@ fn delegates_keep_the_lambdas_that_belong_to_them() {
         assert!(entry.contains("LAMBDA_"), "{entry}");
     }
 }
+
+#[test]
+fn a_nullable_receiver_of_a_function_type_splits_the_safe_access_token() {
+    let receiver = "FUNCTION_TYPE_RECEIVER(TYPE_REFERENCE(NULLABLE_TYPE(\
+                    USER_TYPE(REFERENCE_EXPRESSION(IDENTIFIER)) QUEST)))";
+    for source in [
+        "fun f(block: String?.() -> Unit) {}\n",
+        "val a: String?.() -> Unit = {}\n",
+        "typealias A = String?.(Int) -> Unit\n",
+        "val a: (String?.() -> Unit)? = null\n",
+        "val a: (Int) -> String?.() -> Unit = b\n",
+        "val a: List<String?.() -> Unit> = b\n",
+        "val a = f<String?.() -> Unit>()\n",
+        "val a = { b: String?.() -> Unit -> b }\n",
+    ] {
+        let function = first(source, SyntaxKind::FUNCTION_TYPE_RECEIVER);
+        assert_eq!(function, receiver, "{source:?}");
+    }
+}

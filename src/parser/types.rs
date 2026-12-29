@@ -101,8 +101,13 @@ impl Parser<'_> {
         } else {
             base = Some(self.user_type());
         }
-        while self.at(QUEST) {
-            self.bump();
+        loop {
+            if self.at(SAFE_ACCESS) && self.nth(1) == LPAR {
+                self.split_safe_access(self.pos);
+            }
+            if !self.eat(QUEST) {
+                break;
+            }
             let nullable = self.done(marker, NULLABLE_TYPE);
             base = Some(nullable);
             marker = self.precede(nullable);
