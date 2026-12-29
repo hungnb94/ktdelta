@@ -91,6 +91,30 @@ fn remove_newline_space(tree: &mut Tree, node: Option<NodeId>) {
     }
 }
 
+/// Deletes as IntelliJ's PSI does, which leaves one of the two whitespaces that
+/// would become adjacent: the one with more blank lines, or their join.
+fn delete_import(tree: &mut Tree, import: NodeId) {
+    let before = tree.prev_leaf(import);
+    let after = tree.next_leaf(tree.last_leaf_or_self(import));
+    tree.remove(import);
+    let (Some(before), Some(after)) = (before, after) else {
+        return;
+    };
+    if !tree.is_white_space(before) || !tree.is_white_space(after) {
+        return;
+    }
+    let blank_lines = |node| tree.text(node).matches('\n').count().saturating_sub(1);
+    match (blank_lines(before), blank_lines(after)) {
+        (0, 0) => {
+            let joined = format!("{}{}", tree.text(before), tree.text(after));
+            tree.replace_text(before, &joined);
+            tree.remove(after);
+        }
+        (left, right) if left < right => tree.remove(before),
+        _ => tree.remove(after),
+    }
+}
+
 /// Removes an import made redundant by the import of its parent.
 fn remove_static_import(tree: &mut Tree, import: NodeId) {
     let parent = tree.parent(import);
@@ -127,7 +151,7 @@ fn remove_unused_import(tree: &mut Tree, import: NodeId) {
         }
         Some(next) => remove_newline_space(tree, Some(next)),
     }
-    tree.remove(import);
+    delete_import(tree, import);
 }
 
 impl NoUnusedImports {
@@ -231,7 +255,7 @@ impl Rule for NoUnusedImports {
                 };
                 if self.imports.iter().any(|(other, _)| *other == path) {
                     let at = tree.start_offset(node);
-                    let _ = cx.fix(at, "Unused import", |tree| tree.remove(node));
+                    let _ = cx.fix(at, "Unused import", |tree| delete_import(tree, node));
                 } else {
                     self.imports.push((path, node));
                 }

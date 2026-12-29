@@ -142,9 +142,6 @@ impl Parser<'_> {
     }
 
     fn lambda_parameters(&mut self) {
-        if self.at(ARROW) {
-            return;
-        }
         let list = self.start();
         self.with_newlines(false, |p| {
             while !p.eof() && !p.at(ARROW) {
