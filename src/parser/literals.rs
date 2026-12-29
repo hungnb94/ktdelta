@@ -155,7 +155,8 @@ impl Parser<'_> {
                     Some(less) => depth = less,
                     None => return false,
                 },
-                IDENTIFIER | COMMA | COLON | QUEST | DOT | SAFE_ACCESS | MUL | AT | ARROW | IN_KEYWORD => {}
+                IDENTIFIER | COMMA | COLON | QUEST | DOT | SAFE_ACCESS | MUL | AT | ARROW
+                | IN_KEYWORD => {}
                 _ => return false,
             }
         }

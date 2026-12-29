@@ -107,11 +107,7 @@ fn generate(root: &Path) {
     }
     fs::write(root.join(".editorconfig"), "root = true\n").expect("editorconfig");
     for target in TARGETS {
-        fs::write(
-            root.join(format!("{}.kt", target.class)),
-            target.content(),
-        )
-        .expect("large file");
+        fs::write(root.join(format!("{}.kt", target.class)), target.content()).expect("large file");
     }
     git(root, &["init", "-q"]);
     git(root, &["add", "-A"]);
@@ -196,10 +192,7 @@ fn synthetic() -> ExitCode {
         let content = edited(&target.content());
         let restore = || fs::write(&path, &content).expect("restore");
         let times = measure(ktdelta(&root, "format", &file), restore);
-        let label = format!(
-            "format {} lines, indent {}",
-            target.lines, target.indent
-        );
+        let label = format!("format {} lines, indent {}", target.lines, target.indent);
         report(&label, times);
         restore();
         git_commands(&root, &file);
