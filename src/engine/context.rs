@@ -155,6 +155,22 @@ impl Group {
 /// Whether a line comment at or next to `change` is followed by code.
 fn comments_out_code(tree: &Tree, change: &TextChange) -> bool {
     let from = change.start.saturating_sub(1);
+    let source = tree.source();
+    let line_start = source.as_bytes()[..from.min(source.len())]
+        .iter()
+        .rposition(|&byte| byte == b'\n')
+        .map_or(0, |newline| newline + 1);
+    let line_end = source.as_bytes()[change.new_end..]
+        .iter()
+        .position(|&byte| byte == b'\n')
+        .map_or(source.len(), |newline| change.new_end + newline);
+    // Spares the walk down the tree, which a large file feels on every fix.
+    if !source.as_bytes()[line_start..line_end]
+        .windows(2)
+        .any(|pair| pair == b"//")
+    {
+        return false;
+    }
     let mut leaf = tree.root();
     let mut start = 0;
     while let Some(child) = tree.children(leaf).find(|&child| {
