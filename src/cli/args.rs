@@ -10,6 +10,7 @@ Usage:
   ktdelta check --all [PATH]...    list violations in whole files
   ktdelta check --staged [PATH]... list violations on staged lines
   ktdelta hook claude              format the file of a PostToolUse event
+  ktdelta uninstall --yes          remove this program
   ktdelta --help
   ktdelta --version
 
@@ -29,6 +30,7 @@ pub enum Command {
         paths: Vec<PathBuf>,
     },
     HookClaude,
+    Uninstall,
     Help,
     Version,
 }
@@ -87,6 +89,15 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Command, S
             match rest.as_slice() {
                 [agent] if agent == "claude" => Ok(Command::HookClaude),
                 _ => Err("usage: ktdelta hook claude".to_string()),
+            }
+        }
+        Some("uninstall") => {
+            let rest: Vec<OsString> = arguments.collect();
+            match rest.as_slice() {
+                [confirmation] if confirmation == "--yes" => Ok(Command::Uninstall),
+                _ => {
+                    Err("nothing was removed, to confirm run: ktdelta uninstall --yes".to_string())
+                }
             }
         }
         _ => Err(format!("unknown command: {}", name.to_string_lossy())),

@@ -4,6 +4,7 @@ mod files;
 mod format;
 mod hook;
 mod process;
+mod uninstall;
 
 use std::ffi::OsString;
 use std::process::ExitCode;
@@ -19,6 +20,7 @@ pub fn run(arguments: impl IntoIterator<Item = OsString>) -> ExitCode {
         Ok(Command::Format { all, paths }) => format::run(all, &paths),
         Ok(Command::Check { all, staged, paths }) => check::run(all, staged, &paths),
         Ok(Command::HookClaude) => hook::run(),
+        Ok(Command::Uninstall) => uninstall::run(),
         Ok(Command::Help) => {
             print!("{}", args::HELP);
             0
