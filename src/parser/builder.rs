@@ -205,11 +205,7 @@ fn open(
     let split = match binder {
         Some(i) if token.is_some() || opens.len() > 1 => {
             let parent = opens[..i].last().copied().or(parent);
-            if binders::binds_doc_comment_only(opens[i], parent) {
-                binders::doc_split(pending).unwrap_or(pending.len())
-            } else {
-                binders::preceding_split(builder.source, pending, builder.offset > 0)
-            }
+            declaration_split(builder, opens[i], parent, pending)
         }
         _ => pending.len(),
     };
@@ -222,5 +218,19 @@ fn open(
     builder.trivia(bound);
     for &kind in &opens[inner..] {
         builder.tree.start(kind);
+    }
+}
+
+/// The index in `pending` from which it belongs to the declaration `kind`.
+fn declaration_split(
+    builder: &Builder<'_>,
+    kind: SyntaxKind,
+    parent: Option<SyntaxKind>,
+    pending: &[Token],
+) -> usize {
+    if binders::binds_doc_comment_only(kind, parent) {
+        binders::doc_split(pending).unwrap_or(pending.len())
+    } else {
+        binders::preceding_split(builder.source, pending, builder.offset > 0)
     }
 }
