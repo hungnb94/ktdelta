@@ -1,0 +1,28 @@
+name: Version
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      # The merge of the pull request into main: its first parent is main.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the title and the version
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          current=$(git show HEAD^1:Cargo.toml | sh scripts/package-version.sh)
+          proposed=$(sh scripts/package-version.sh < Cargo.toml)
+          sh scripts/check-version.sh "$TITLE" "$current" "$proposed"
