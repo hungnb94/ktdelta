@@ -2,7 +2,6 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
-use std::io;
 use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
 
@@ -53,20 +52,35 @@ fn is_hidden(name: &std::ffi::OsStr) -> bool {
     name.as_encoded_bytes().starts_with(b".")
 }
 
-fn walk(folder: &Path, found: &mut Vec<PathBuf>) -> io::Result<()> {
-    for entry in fs::read_dir(folder)? {
-        let entry = entry?;
-        let kind = entry.file_type()?;
+/// Collects the `.kt` files below `folder` and what could not be read.
+fn walk(folder: &Path, found: &mut Vec<PathBuf>, failed: &mut Vec<(PathBuf, FileError)>) {
+    let mut fail = |error| failed.push((folder.to_path_buf(), FileError::Read(error)));
+    let entries = match fs::read_dir(folder) {
+        Ok(entries) => entries,
+        Err(error) => return fail(error),
+    };
+    let mut folders = Vec::new();
+    for entry in entries {
+        let entry = entry.and_then(|entry| Ok((entry.file_type()?, entry)));
+        let (kind, entry) = match entry {
+            Ok(entry) => entry,
+            Err(error) => {
+                fail(error);
+                continue;
+            }
+        };
         let path = entry.path();
         if kind.is_dir() {
             if !is_hidden(&entry.file_name()) {
-                walk(&path, found)?;
+                folders.push(path);
             }
         } else if is_kotlin(&path) && path.is_file() {
             found.push(path);
         }
     }
-    Ok(())
+    for below in folders {
+        walk(&below, found, failed);
+    }
 }
 
 /// Whether a folder between `base` and the file is hidden.
@@ -126,11 +140,11 @@ pub fn plan(
                 Some(source) => changed_below(path, source, staged, &mut found),
                 None => {
                     let mut files = Vec::new();
-                    let walked = walk(path, &mut files).map_err(FileError::Read);
+                    walk(path, &mut files, &mut failed);
                     for file in files {
                         found.add(Target::Whole(file));
                     }
-                    walked
+                    Ok(())
                 }
             },
             Ok(_) => {
@@ -181,6 +195,32 @@ mod tests {
         let names: Vec<&Path> = targets.iter().map(Target::path).collect();
         assert_eq!(names, vec![other_name.as_path()]);
         let _ = fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn an_unreadable_folder_does_not_hide_its_siblings() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let folder = std::env::temp_dir().join(format!("ktdelta-locked-{}", std::process::id()));
+        for name in ["a/x.kt", "b/y.kt", "c/z.kt"] {
+            let path = folder.join(name);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, "").unwrap();
+        }
+        let locked = folder.join("b");
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+        // A privileged user reads it anyway.
+        let readable = fs::read_dir(&locked).is_ok();
+        let (targets, failed) = plan(std::slice::from_ref(&folder), None, false);
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+        let _ = fs::remove_dir_all(&folder);
+        if readable {
+            return;
+        }
+        let names: Vec<&Path> = targets.iter().map(Target::path).collect();
+        assert_eq!(names, vec![folder.join("a/x.kt"), folder.join("c/z.kt")]);
+        let failed: Vec<PathBuf> = failed.into_iter().map(|(path, _)| path).collect();
+        assert_eq!(failed, vec![locked]);
     }
 
     #[test]
