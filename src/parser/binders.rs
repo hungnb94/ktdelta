@@ -24,9 +24,17 @@ pub(super) fn binds_trailing(kind: SyntaxKind) -> bool {
     kind == IMPORT_DIRECTIVE || (binds_preceding(kind) && kind != VALUE_PARAMETER)
 }
 
+pub(super) fn binds_doc_comment_only(kind: SyntaxKind, parent: Option<SyntaxKind>) -> bool {
+    matches!(kind, PROPERTY | DESTRUCTURING_DECLARATION) && parent == Some(BLOCK)
+}
+
+pub(super) fn doc_split(trivia: &[Token]) -> Option<usize> {
+    trivia.iter().rposition(|t| t.kind == KDOC)
+}
+
 /// The index in `trivia` from which it belongs to the declaration that follows.
 pub(super) fn preceding_split(source: &str, trivia: &[Token], has_previous: bool) -> usize {
-    if let Some(doc) = trivia.iter().rposition(|t| t.kind == KDOC) {
+    if let Some(doc) = doc_split(trivia) {
         return doc;
     }
     let mut split = trivia.len();

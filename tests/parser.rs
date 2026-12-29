@@ -144,3 +144,18 @@ fn lambdas_objects_and_strings() {
     parsed("val s = \"a\\n$b ${c.d(\"$this\")}\"\nval t = \"\"\"\n  $x\n\"\"\"\n");
     parsed("val x: Int\n    get() = field\n    private set\nfun g() = listOf(1).map(::h) {}\n");
 }
+
+#[test]
+fn a_local_property_leaves_a_plain_comment_to_its_block() {
+    let property = |source| first(source, SyntaxKind::PROPERTY);
+    assert_eq!(
+        property("fun f() {\n    // c\n    val a = b\n}\n"),
+        "PROPERTY(VAL_KEYWORD IDENTIFIER EQ REFERENCE_EXPRESSION(IDENTIFIER))"
+    );
+    assert!(property("fun f() {\n    /** d */\n    val a = b\n}\n").starts_with("PROPERTY(KDOC("));
+    assert!(property("// c\nval a = b\n").starts_with("PROPERTY(EOL_COMMENT "));
+    assert!(
+        first("fun f() {\n    // c\n    class A\n}\n", SyntaxKind::CLASS)
+            .starts_with("CLASS(EOL_COMMENT ")
+    );
+}

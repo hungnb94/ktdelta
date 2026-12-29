@@ -231,13 +231,18 @@ mod tests {
             "multiline-loop",
             "function-signature",
         ];
-        let expected: Vec<&str> = design_order()
+        let mut expected: Vec<&str> = design_order()
             .into_iter()
             .filter(|id| {
                 !disabled.contains(id)
                     && !["no-unused-imports", "expression-operand-wrapping"].contains(id)
             })
             .collect();
+        // Without the signature rules nothing keeps argument-list-wrapping
+        // from running as soon as wrapping has.
+        let at = |id| expected.iter().position(|&other| other == id).unwrap();
+        let (semi, arguments) = (at("no-semi"), at("argument-list-wrapping"));
+        expected.swap(semi, arguments);
         assert_eq!(ordered_ids(&switched(&disabled, "disabled")), expected);
     }
 

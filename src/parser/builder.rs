@@ -152,7 +152,8 @@ pub(super) fn build(source: &str, raw: &[Token], events: Vec<Event>) -> Tree {
                     Some(Step::Token { start, .. }) => Some(*start as usize),
                     _ => None,
                 };
-                open(&mut builder, &opens, token_start, &steps[index..]);
+                let parent = closing.last().copied();
+                open(&mut builder, parent, &opens, token_start, &steps[index..]);
                 closing.extend_from_slice(&opens);
                 continue;
             }
@@ -180,7 +181,13 @@ pub(super) fn build(source: &str, raw: &[Token], events: Vec<Event>) -> Tree {
 }
 
 /// Opens a chain of nested nodes around the trivia preceding its first token.
-fn open(builder: &mut Builder<'_>, opens: &[SyntaxKind], token: Option<usize>, rest: &[Step]) {
+fn open(
+    builder: &mut Builder<'_>,
+    parent: Option<SyntaxKind>,
+    opens: &[SyntaxKind],
+    token: Option<usize>,
+    rest: &[Step],
+) {
     let next_start = token.or_else(|| {
         rest.iter().find_map(|step| match step {
             Step::Token { start, .. } => Some(*start as usize),
@@ -198,8 +205,13 @@ fn open(builder: &mut Builder<'_>, opens: &[SyntaxKind], token: Option<usize>, r
     };
     let binder = opens.iter().position(|&k| binders::binds_preceding(k));
     let split = match binder {
-        Some(_) if token.is_some() || opens.len() > 1 => {
-            binders::preceding_split(builder.source, pending, builder.offset > 0)
+        Some(i) if token.is_some() || opens.len() > 1 => {
+            let parent = opens[..i].last().copied().or(parent);
+            if binders::binds_doc_comment_only(opens[i], parent) {
+                binders::doc_split(pending).unwrap_or(pending.len())
+            } else {
+                binders::preceding_split(builder.source, pending, builder.offset > 0)
+            }
         }
         _ => pending.len(),
     };
