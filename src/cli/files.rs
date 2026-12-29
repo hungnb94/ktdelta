@@ -1,6 +1,6 @@
 //! Finds the `.kt` files a command works on.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io;
 use std::ops::RangeInclusive;
@@ -30,6 +30,23 @@ impl Target {
 
 pub fn is_kotlin(path: &Path) -> bool {
     path.extension().is_some_and(|extension| extension == "kt")
+}
+
+/// Targets by the path to print, one per file on disk.
+#[derive(Default)]
+struct Targets {
+    by_path: BTreeMap<PathBuf, Target>,
+    real_paths: HashSet<PathBuf>,
+}
+
+impl Targets {
+    fn add(&mut self, target: Target) {
+        let path = target.path().to_path_buf();
+        let real = path.canonicalize().unwrap_or_else(|_| path.clone());
+        if self.real_paths.insert(real) {
+            self.by_path.insert(path, target);
+        }
+    }
 }
 
 fn is_hidden(name: &std::ffi::OsStr) -> bool {
@@ -65,7 +82,7 @@ fn changed_below(
     folder: &Path,
     source: &dyn ChangeSource,
     staged: bool,
-    found: &mut BTreeMap<PathBuf, Target>,
+    found: &mut Targets,
 ) -> Result<(), FileError> {
     let real = folder.canonicalize().map_err(FileError::Read)?;
     let RepositoryChanges { files, .. } = source
@@ -81,7 +98,7 @@ fn changed_below(
             } else {
                 folder.join(below)
             };
-            found.insert(shown.clone(), Target::Lines(shown, lines));
+            found.add(Target::Lines(shown, lines));
         }
     }
     Ok(())
@@ -100,7 +117,7 @@ pub fn plan(
     } else {
         paths
     };
-    let mut found = BTreeMap::new();
+    let mut found = Targets::default();
     let mut failed = Vec::new();
     for path in paths {
         let result = match fs::metadata(path) {
@@ -111,7 +128,7 @@ pub fn plan(
                     let mut files = Vec::new();
                     let walked = walk(path, &mut files).map_err(FileError::Read);
                     for file in files {
-                        found.insert(file.clone(), Target::Whole(file));
+                        found.add(Target::Whole(file));
                     }
                     walked
                 }
@@ -122,7 +139,7 @@ pub fn plan(
                         Some(_) => Target::Changed(path.clone()),
                         None => Target::Whole(path.clone()),
                     };
-                    found.insert(path.clone(), target);
+                    found.add(target);
                 }
                 Ok(())
             }
@@ -131,7 +148,7 @@ pub fn plan(
             failed.push((path.clone(), error));
         }
     }
-    (found.into_values().collect(), failed)
+    (found.by_path.into_values().collect(), failed)
 }
 
 #[cfg(test)]
@@ -151,6 +168,18 @@ mod tests {
         let names: Vec<&Path> = targets.iter().map(Target::path).collect();
         assert_eq!(names, vec![folder.join("a.kt"), folder.join("sub/b.kt")]);
         assert!(failed.is_empty());
+        let _ = fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn a_file_named_twice_is_one_target() {
+        let folder = std::env::temp_dir().join(format!("ktdelta-twice-{}", std::process::id()));
+        fs::create_dir_all(folder.join("sub")).unwrap();
+        fs::write(folder.join("a.kt"), "").unwrap();
+        let other_name = folder.join("sub/../a.kt");
+        let (targets, _) = plan(&[other_name.clone(), folder.clone()], None, false);
+        let names: Vec<&Path> = targets.iter().map(Target::path).collect();
+        assert_eq!(names, vec![other_name.as_path()]);
         let _ = fs::remove_dir_all(&folder);
     }
 
