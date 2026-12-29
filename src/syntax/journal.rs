@@ -347,7 +347,8 @@ impl Tree {
             .then(|| at.unwrap_or_else(|| self.walk_offset(leaf)));
         if let Some(offset) = offset {
             if self.journal.recording {
-                self.journal.record(&self.text, offset, old_len, len as usize);
+                self.journal
+                    .record(&self.text, offset, old_len, len as usize);
             }
             let new = &self.buffer[start as usize..(start + len) as usize];
             self.text.replace_range(offset..offset + old_len, new);
