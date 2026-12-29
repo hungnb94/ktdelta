@@ -1,0 +1,10 @@
+ktdelta contains original Rust code that reimplements the behaviour of the
+following projects. No source code of either is included.
+
+ktlint 1.8.0 (https://github.com/pinterest/ktlint), MIT License,
+Copyright (c) the ktlint authors. Rule behaviour, rule order, suppression and
+.editorconfig handling follow it.
+
+Kotlin v2.2.21 (https://github.com/JetBrains/kotlin), Apache License 2.0,
+Copyright JetBrains s.r.o. and Kotlin Programming Language contributors. The
+syntax tree shape follows the Kotlin compiler's PSI.

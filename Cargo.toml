@@ -1,0 +1,28 @@
+[package]
+name = "ktdelta"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Format only the changed lines of Kotlin files to the ktlint 1.8.0 standard"
+repository = "https://github.com/hungnb94/ktdelta"
+
+[lib]
+name = "ktdelta"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ktdelta"
+path = "src/main.rs"
+
+[[bench]]
+name = "wall_time"
+harness = false
+
+[dependencies]
+rayon = "1"
+serde_json = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"

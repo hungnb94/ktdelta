@@ -1,0 +1,2 @@
+val a: suspend
+() -> Unit = {}
