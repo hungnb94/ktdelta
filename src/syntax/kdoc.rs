@@ -192,24 +192,27 @@ fn lex_line(line: &str, state: &mut BlockState, builder: &mut Builder) {
         .into_iter()
         .find(|fence| content.starts_with(fence) && !content[3..].contains(fence));
 
-    if let Some(tag) = content.strip_prefix('@') {
-        let name_len = 1 + tag
-            .find(|c: char| !(c.is_alphanumeric() || c == '_'))
-            .unwrap_or(tag.len());
-        if name_len > 1 {
-            if leading > 0 {
-                builder.space(leading);
-            }
-            let name = &content[..name_len];
-            builder.open_tag(name);
-            lex_after_tag(name, &content[name_len..], builder);
-            return;
+    if let Some(name) = tag_name(content) {
+        if leading > 0 {
+            builder.space(leading);
         }
+        builder.open_tag(name);
+        lex_after_tag(name, &content[name.len()..], builder);
+        return;
     }
     if leading > 0 {
         builder.push(Token(KDOC_TEXT, leading));
     }
     lex_inline(content, builder);
+}
+
+/// The `@name` that `content` starts with.
+fn tag_name(content: &str) -> Option<&str> {
+    let tag = content.strip_prefix('@')?;
+    let len = 1 + tag
+        .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .unwrap_or(tag.len());
+    (len > 1).then(|| &content[..len])
 }
 
 fn lex_after_tag(name: &str, rest: &str, builder: &mut Builder) {
