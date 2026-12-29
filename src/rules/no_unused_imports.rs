@@ -344,9 +344,14 @@ mod tests {
             "enabled".to_string(),
         )]);
         let config = Config::from_properties(&properties);
-        run_format(&[ENTRY], source, &config, Some(&[RangeInclusive::new(changed, changed)]))
-            .unwrap()
-            .output
+        run_format(
+            &[ENTRY],
+            source,
+            &config,
+            Some(&[RangeInclusive::new(changed, changed)]),
+        )
+        .unwrap()
+        .output
     }
 
     #[test]

@@ -167,6 +167,9 @@ fn a_call_takes_a_labelled_trailing_lambda() {
         "val a = forEach outer@{ }\n",
     ] {
         let call = first(source, SyntaxKind::CALL_EXPRESSION);
-        assert!(call.contains("LAMBDA_ARGUMENT(LABELED_EXPRESSION("), "{call}");
+        assert!(
+            call.contains("LAMBDA_ARGUMENT(LABELED_EXPRESSION("),
+            "{call}"
+        );
     }
 }
