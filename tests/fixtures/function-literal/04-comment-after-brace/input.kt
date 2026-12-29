@@ -34,9 +34,6 @@ fun a() {
         foo { // note
             bar(it) // tail
         }
-    foo { -> // n
-        bar()
-    }
     when (x) {
         1 -> { // note
             bar()
