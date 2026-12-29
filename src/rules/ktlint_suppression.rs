@@ -218,6 +218,21 @@ fn matching_enable(tree: &Tree, node: NodeId, rules: &str) -> Option<NodeId> {
     })
 }
 
+/// Whether the block directive that `enable` ends has not been migrated, so
+/// that `enable` still limits what it suppresses.
+fn still_ends_a_directive(tree: &Tree, enable: NodeId) -> bool {
+    tree.parent(enable).is_some_and(|parent| {
+        tree.descendants(parent)
+            .filter(|&n| tree.kind(n) == BLOCK_COMMENT)
+            .any(|n| {
+                directive(tree, n).is_some_and(|d| {
+                    d.kind == DirectiveType::Disable
+                        && matching_enable(tree, n, &d.rules) == Some(enable)
+                })
+            })
+    })
+}
+
 /// Whether a block directive belongs to the parent of its parent.
 fn is_promoted(tree: &Tree, node: NodeId, rules: &str) -> bool {
     if becomes_file_annotation(tree, node) {
@@ -534,6 +549,9 @@ impl KtlintSuppression {
         };
         let at = tree.start_offset(node) + tree.text(node).find(keyword).unwrap_or(0);
         if found.kind == DirectiveType::Enable {
+            if still_ends_a_directive(tree, node) {
+                return;
+            }
             let _ = cx.fix(
                 at,
                 "Directive 'ktlint-enable' is obsolete after migrating to suppress annotations",
@@ -616,6 +634,12 @@ mod tests {
             format_line(ENTRY, source, 3),
             "val a = 1 // ktlint-disable max-line-length\n\nval b = 2\n"
         );
+    }
+
+    #[test]
+    fn an_enable_stays_while_its_block_directive_does() {
+        let source = "/* ktlint-disable max-line-length */\nval a = 1\n/* ktlint-enable max-line-length */\n";
+        assert_eq!(format_line(ENTRY, source, 3), source);
     }
 
     #[test]

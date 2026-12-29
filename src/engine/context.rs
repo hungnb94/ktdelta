@@ -3,7 +3,8 @@ use std::rc::Rc;
 use super::locked_lines::LockedLines;
 use super::violation::Violation;
 use crate::editorconfig::{Config, OFF};
-use crate::syntax::{KindSet, Mark, NodeId, Tree, utf16_len};
+use crate::syntax::SyntaxKind::EOL_COMMENT;
+use crate::syntax::{KindSet, Mark, NodeId, TextChange, Tree, utf16_len};
 
 /// A formatting rule. A new instance is created for each traversal, and nodes
 /// are visited depth first.
@@ -151,6 +152,46 @@ impl Group {
     }
 }
 
+/// Whether a line comment at or next to `change` is followed by code.
+fn comments_out_code(tree: &Tree, change: &TextChange) -> bool {
+    let from = change.start.saturating_sub(1);
+    let mut leaf = tree.root();
+    let mut start = 0;
+    while let Some(child) = tree.children(leaf).find(|&child| {
+        let holds = start + tree.text_len(child) > from;
+        if !holds {
+            start += tree.text_len(child);
+        }
+        holds
+    }) {
+        leaf = child;
+    }
+    let mut current = Some(leaf);
+    while let Some(leaf) = current.filter(|_| start <= change.new_end) {
+        current = tree.next_leaf(leaf);
+        if tree.kind(leaf) == EOL_COMMENT
+            && current.is_some_and(|next| !tree.text(next).starts_with('\n'))
+        {
+            return true;
+        }
+        start += tree.text_len(leaf);
+    }
+    false
+}
+
+/// Whether unchanged lines allow `change`, which `tree` already holds.
+fn allows(
+    locked: &mut LockedLines,
+    tree: &Tree,
+    change: &TextChange,
+    old_newlines: &[usize],
+    keep: bool,
+) -> bool {
+    // ktlint can move code behind a line comment; only whole files take that.
+    !comments_out_code(tree, change)
+        && locked.try_apply(tree.source(), change, old_newlines, keep)
+}
+
 fn position(source: &str, newlines: &[usize], offset: usize) -> (usize, usize) {
     let mut offset = offset.min(source.len());
     while !source.is_char_boundary(offset) {
@@ -279,7 +320,7 @@ impl<'a> RuleContext<'a> {
         edit(self.tree);
         let allowed = match (&mut self.locked, self.tree.changes_since(mark)) {
             (Some(locked), Some(change)) => {
-                locked.try_apply(self.tree.source(), change, &newlines, !self.check_only)
+                allows(locked, self.tree, change, &newlines, !self.check_only)
             }
             _ => true,
         };
@@ -319,8 +360,8 @@ impl<'a> RuleContext<'a> {
         edit(self.tree);
         if let Some(change) = self.tree.take_step() {
             if let Some(locked) = &mut group.locked {
-                group.refused = group.refused
-                    || !locked.try_apply(self.tree.source(), &change, &newlines, true);
+                group.refused =
+                    group.refused || !allows(locked, self.tree, &change, &newlines, true);
             }
             let new = change.new_end - change.start;
             group.edits.push((change.start, change.old.len(), new));
