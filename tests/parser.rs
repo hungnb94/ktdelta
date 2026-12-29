@@ -260,3 +260,97 @@ fn an_annotation_on_the_next_line_starts_the_next_statement() {
         assert!(lambda.is_none(), "{source:?}");
     }
 }
+
+#[test]
+fn a_when_condition_runs_on_to_its_arrow() {
+    assert_eq!(
+        first(
+            "val x = when {\n    a\n        == b\n    -> c\n    else\n    -> d\n}\n",
+            SyntaxKind::WHEN_CONDITION_WITH_EXPRESSION
+        ),
+        "WHEN_CONDITION_WITH_EXPRESSION(BINARY_EXPRESSION(REFERENCE_EXPRESSION(IDENTIFIER) \
+         OPERATION_REFERENCE(EQEQ) REFERENCE_EXPRESSION(IDENTIFIER)))"
+    );
+    parsed(
+        "val x = when (y) {\n    1,\n    2\n    -> a\n    3\n    , 4 -> a\n    is A\n    -> a\n    \
+         !is A\n    -> a\n    in 1..2\n    -> a\n    is B if y == 1\n    -> a\n    \
+         5 // c\n    // d\n    -> a\n    else if z\n    -> a\n}\n",
+    );
+}
+
+#[test]
+fn a_braced_body_with_parameters_is_a_lambda() {
+    assert_eq!(
+        first("val f = if (on) { a -> a } else null", SyntaxKind::THEN),
+        "THEN(LAMBDA_EXPRESSION(FUNCTION_LITERAL(LBRACE \
+         VALUE_PARAMETER_LIST(VALUE_PARAMETER(IDENTIFIER)) ARROW \
+         BLOCK(REFERENCE_EXPRESSION(IDENTIFIER)) RBRACE)))"
+    );
+    for (source, kind) in [
+        ("val f = if (on) null else { a, b -> a }", SyntaxKind::ELSE),
+        ("val f = if (on) null else { -> a }", SyntaxKind::ELSE),
+        (
+            "val f = when (x) { 1 -> { (a, b): P -> a } }",
+            SyntaxKind::WHEN_ENTRY,
+        ),
+        ("fun f() { for (i in a) { x -> x } }", SyntaxKind::BODY),
+        ("fun f() { while (a) { x: Int -> x } }", SyntaxKind::BODY),
+        ("fun f() { do { _ -> } while (a) }", SyntaxKind::BODY),
+    ] {
+        assert!(
+            first(source, kind).contains("LAMBDA_EXPRESSION("),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn a_braced_body_without_parameters_stays_a_block() {
+    for source in [
+        "fun f() { if (a) { b } }",
+        "fun f() { if (a) { b.c(d) } }",
+        "fun f() { if (a) { (b) } }",
+        "fun f() { if (a) { { x -> x } } }",
+        "fun f() { if (a) { val g: (Int) -> Unit = h } }",
+    ] {
+        assert!(
+            first(source, SyntaxKind::THEN).starts_with("THEN(BLOCK("),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn an_object_name_may_be_on_the_next_line() {
+    assert_eq!(
+        first("object\nFoo\n", SyntaxKind::OBJECT_DECLARATION),
+        "OBJECT_DECLARATION(OBJECT_KEYWORD IDENTIFIER)"
+    );
+}
+
+#[test]
+fn declaration_annotations_take_arguments_across_space() {
+    for source in [
+        "@A (1)\nval a = 1\n",
+        "@A\n\n(1)\nval a = 1\n",
+        "fun f() {\n    @A\n    (1)\n    val a = 1\n}\n",
+        "fun f() {\n    @A (x, y)\n    g()\n}\n",
+    ] {
+        assert!(
+            first(source, SyntaxKind::ANNOTATION_ENTRY).contains("VALUE_ARGUMENT_LIST("),
+            "{source}"
+        );
+    }
+    assert!(
+        first("val a: @A () -> Unit = b", SyntaxKind::TYPE_REFERENCE).contains("FUNCTION_TYPE(")
+    );
+}
+
+#[test]
+fn a_reference_on_the_next_line_starts_a_new_statement() {
+    assert_eq!(
+        first("val f = {\n    a\n    ::b\n}\n", SyntaxKind::BLOCK),
+        "BLOCK(REFERENCE_EXPRESSION(IDENTIFIER) \
+         CALLABLE_REFERENCE_EXPRESSION(COLONCOLON REFERENCE_EXPRESSION(IDENTIFIER)))"
+    );
+}

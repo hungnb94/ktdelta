@@ -6,7 +6,7 @@ pub(super) fn file(p: &mut Parser<'_>) {
     if at_file_annotation(p) {
         let list = p.start();
         while at_file_annotation(p) {
-            p.annotation();
+            p.annotation(true);
         }
         p.done(list, FILE_ANNOTATION_LIST);
     }

@@ -100,7 +100,7 @@ impl Parser<'_> {
         let argument = self.start();
         let annotated = self.at(AT).then(|| self.start());
         while self.at(AT) {
-            self.annotation();
+            self.annotation(false);
         }
         if self.at(LBRACE) {
             self.lambda();
@@ -126,7 +126,7 @@ impl Parser<'_> {
         let literal = self.start();
         self.expect(LBRACE, "'{'");
         self.with_newlines(true, |p| {
-            if p.has_lambda_parameters() {
+            if p.has_lambda_parameters(0) {
                 p.lambda_parameters();
                 p.expect(ARROW, "'->'");
             }
@@ -139,10 +139,15 @@ impl Parser<'_> {
         self.done(expression, LAMBDA_EXPRESSION)
     }
 
+    /// Whether the braces of a control structure hold a lambda, not a block.
+    pub(super) fn braces_open_a_lambda(&self) -> bool {
+        matches!(self.nth(1), ARROW | IDENTIFIER | LPAR) && self.has_lambda_parameters(1)
+    }
+
     /// Whether an `->` follows tokens that can all belong to a parameter list.
-    fn has_lambda_parameters(&self) -> bool {
+    fn has_lambda_parameters(&self, from: usize) -> bool {
         let mut depth = 0usize;
-        for n in 0.. {
+        for n in from.. {
             match self.nth(n) {
                 ARROW if depth == 0 => return true,
                 LPAR | LT => depth += 1,
@@ -163,7 +168,7 @@ impl Parser<'_> {
             while !p.eof() && !p.at(ARROW) {
                 let parameter = p.start();
                 while p.at(AT) {
-                    p.annotation();
+                    p.annotation(false);
                 }
                 if p.at(LPAR) {
                     let declaration = p.start();

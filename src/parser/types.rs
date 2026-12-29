@@ -33,7 +33,7 @@ impl Parser<'_> {
         let list = self.start();
         loop {
             if self.at(AT) {
-                self.annotation();
+                self.annotation(false);
             } else if suspend(self) {
                 self.bump_as(SUSPEND_KEYWORD);
             } else {
@@ -228,7 +228,7 @@ impl Parser<'_> {
         loop {
             let constraint = self.start();
             while self.at(AT) {
-                self.annotation();
+                self.annotation(false);
             }
             let reference = self.start();
             self.expect(IDENTIFIER, "a type parameter name");

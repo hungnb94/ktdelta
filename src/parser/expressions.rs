@@ -88,9 +88,10 @@ impl Parser<'_> {
             }
             EXCLEXCL => p.double_negation(),
             AT => {
+                let starts_statement = p.pos == p.statement_start;
                 let marker = p.start();
                 while p.at(AT) {
-                    p.annotation();
+                    p.annotation(starts_statement);
                 }
                 p.prefix();
                 Some(p.done(marker, ANNOTATED_EXPRESSION))
@@ -168,7 +169,7 @@ impl Parser<'_> {
                     );
                     callable = false;
                 }
-                COLONCOLON => {
+                COLONCOLON if same_line => {
                     let marker = self.precede(left);
                     left = self.reference_suffix(marker);
                     callable = false;

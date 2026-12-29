@@ -76,6 +76,8 @@ struct Parser<'a> {
     depth: usize,
     /// Token index of the dot ending the receiver type being parsed.
     receiver_end: usize,
+    /// Token index the latest expression statement began at.
+    statement_start: usize,
 }
 
 fn is_trivia(kind: SyntaxKind) -> bool {
@@ -116,6 +118,7 @@ impl<'a> Parser<'a> {
             brace_opens_class_body: false,
             depth: 0,
             receiver_end: usize::MAX,
+            statement_start: usize::MAX,
         }
     }
 

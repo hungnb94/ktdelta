@@ -68,7 +68,7 @@ impl Parser<'_> {
         let list = self.start();
         loop {
             if self.at(AT) {
-                self.annotation();
+                self.annotation(true);
             } else if self.at_context_receivers() {
                 self.context_receivers();
             } else if let Some(keyword) = self.nth_modifier(0) {
@@ -106,8 +106,9 @@ impl Parser<'_> {
         self.done(list, CONTEXT_RECEIVER_LIST);
     }
 
-    /// `@Name`, `@target:Name(args)` or `@target:[A B]`.
-    pub(super) fn annotation(&mut self) {
+    /// `@Name`, `@target:Name(args)` or `@target:[A B]`. Where no expression
+    /// or function type can follow, `spaced_arguments` may follow whitespace.
+    pub(super) fn annotation(&mut self, spaced_arguments: bool) {
         let marker = self.start();
         self.expect(AT, "'@'");
         if self.nth(1) == COLON
@@ -121,24 +122,24 @@ impl Parser<'_> {
         if self.eat(LBRACKET) {
             while !self.eof() && !self.at(RBRACKET) {
                 let entry = self.start();
-                self.annotation_body();
+                self.annotation_body(spaced_arguments);
                 self.done(entry, ANNOTATION_ENTRY);
             }
             self.expect(RBRACKET, "']'");
             self.done(marker, ANNOTATION);
         } else {
-            self.annotation_body();
+            self.annotation_body(spaced_arguments);
             self.done(marker, ANNOTATION_ENTRY);
         }
     }
 
-    fn annotation_body(&mut self) {
+    fn annotation_body(&mut self, spaced_arguments: bool) {
         let callee = self.start();
         let reference = self.start();
         self.user_type();
         self.done(reference, TYPE_REFERENCE);
         self.done(callee, CONSTRUCTOR_CALLEE);
-        if self.at(LPAR) && self.glued(0) {
+        if self.at(LPAR) && (spaced_arguments || self.glued(0)) {
             self.value_arguments();
         }
     }

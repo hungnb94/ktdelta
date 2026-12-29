@@ -35,6 +35,7 @@ impl Parser<'_> {
         if self.at_declaration() {
             self.declaration(true);
         } else {
+            self.statement_start = self.pos;
             self.expression();
         }
     }
@@ -43,7 +44,7 @@ impl Parser<'_> {
     fn body(&mut self, node: crate::syntax::SyntaxKind) {
         let marker = self.start();
         if self.at(LBRACE) {
-            self.block();
+            self.braced_body();
         } else if !matches!(
             self.current(),
             SEMICOLON | ELSE_KEYWORD | RBRACE | RPAR | EOF
@@ -51,6 +52,14 @@ impl Parser<'_> {
             self.nested((), Parser::statement);
         }
         self.done(marker, node);
+    }
+
+    fn braced_body(&mut self) {
+        if self.braces_open_a_lambda() {
+            self.lambda();
+        } else {
+            self.block();
+        }
     }
 
     fn parenthesized_condition(&mut self) {
@@ -107,7 +116,7 @@ impl Parser<'_> {
         let entry = self.start();
         if !self.eat(ELSE_KEYWORD) {
             loop {
-                self.when_condition();
+                self.with_newlines(false, Parser::when_condition);
                 if !self.eat(COMMA) || self.at(ARROW) {
                     break;
                 }
@@ -118,7 +127,7 @@ impl Parser<'_> {
         }
         self.expect(ARROW, "'->'");
         if self.at(LBRACE) {
-            self.block();
+            self.braced_body();
         } else {
             self.statement();
         }
@@ -174,7 +183,7 @@ impl Parser<'_> {
         self.with_newlines(false, |p| {
             let parameter = p.start();
             while p.at(AT) {
-                p.annotation();
+                p.annotation(false);
             }
             if p.at(VAL_KEYWORD) || p.at(VAR_KEYWORD) {
                 p.bump();

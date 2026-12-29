@@ -68,7 +68,7 @@ impl Parser<'_> {
                 }
             }
         }
-        if self.nth(n) == LPAR && self.glued(n) {
+        if self.nth(n) == LPAR {
             n = self.matching(n)? + 1;
         }
         Some(n)
@@ -82,6 +82,7 @@ impl Parser<'_> {
     fn unguarded_declaration(&mut self, local: bool) {
         let marker = self.start();
         let is_enum = self.has_modifier_ahead(ENUM_KEYWORD);
+        let is_companion = self.has_modifier_ahead(COMPANION_KEYWORD);
         self.modifiers();
         let kind = match self.current() {
             CLASS_KEYWORD | INTERFACE_KEYWORD => {
@@ -89,7 +90,7 @@ impl Parser<'_> {
                 CLASS
             }
             OBJECT_KEYWORD => {
-                self.object_rest();
+                self.object_rest(is_companion);
                 OBJECT_DECLARATION
             }
             FUN_KEYWORD => {
@@ -264,9 +265,9 @@ impl Parser<'_> {
         }
     }
 
-    fn object_rest(&mut self) {
+    fn object_rest(&mut self, is_companion: bool) {
         self.bump();
-        if self.at(IDENTIFIER) && !self.newline_before() {
+        if self.at(IDENTIFIER) && !(is_companion && self.newline_before()) {
             self.bump();
         }
         self.super_types();
