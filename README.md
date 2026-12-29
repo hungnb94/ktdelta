@@ -5,8 +5,28 @@ only on the lines you changed. It does not use ktlint or a JVM.
 
 ## Install
 
-Download the archive for macOS (arm64 or x86_64) or Linux (x86_64) from the GitHub Releases
-page, check it against its `.sha256` file and put `ktdelta` on your `PATH`.
+On macOS (arm64 or x86_64) or Linux (x86_64, glibc 2.35 or newer):
+
+```sh
+curl -fsSL https://github.com/hungnb94/ktdelta/releases/latest/download/install.sh | sh
+```
+
+This checks the download against its checksum and puts `ktdelta` in `~/.local/bin`. It does not
+edit your shell profile: when that folder is not on your `PATH`, it prints the line to add. Run
+the same command again to update.
+
+| Variable | Effect |
+|---|---|
+| `KTDELTA_VERSION` | Install this release, like `v0.1.0`, instead of the latest one |
+| `KTDELTA_DIR` | Install into this folder instead of `~/.local/bin` |
+
+Set them for `sh`, not for `curl`:
+
+```sh
+curl -fsSL https://github.com/hungnb94/ktdelta/releases/latest/download/install.sh | KTDELTA_VERSION=v0.1.0 sh
+```
+
+The archives and their `.sha256` files are also on the GitHub Releases page.
 
 From source, with a Rust toolchain:
 
@@ -15,6 +35,15 @@ cargo install --path .
 ```
 
 git must be installed for the changed-lines mode.
+
+### Uninstall
+
+```sh
+ktdelta uninstall --yes
+```
+
+Then remove `ktdelta` from any `.claude/settings.json` and git hook that calls it. If you
+installed it with cargo, run `cargo uninstall ktdelta` instead.
 
 ## Commands
 
@@ -26,6 +55,7 @@ git must be installed for the changed-lines mode.
 | `ktdelta check --all [PATH]...` | The same for whole files |
 | `ktdelta check --staged [PATH]...` | Check the staged content instead of the working files |
 | `ktdelta hook claude` | Format the file a Claude Code tool has edited |
+| `ktdelta uninstall --yes` | Remove the program itself |
 | `ktdelta --help`, `ktdelta --version` | |
 
 A `PATH` is a `.kt` file or a folder; without one the current folder is used. Hidden folders are
@@ -36,9 +66,9 @@ never changed and no git hook is installed.
 
 | Code | Meaning |
 |---|---|
-| 0 | Clean, or formatted |
+| 0 | Clean, formatted, or uninstalled |
 | 1 | `check` found violations |
-| 2 | Error: a syntax error, an unreadable file, or changed-lines mode outside a git repository |
+| 2 | Error: a syntax error, an unreadable file, changed-lines mode outside a git repository, or a program that was not uninstalled |
 
 A file with a syntax error is left byte for byte as it is and reported as `file:line` on stderr.
 The other files of the run are still processed.
