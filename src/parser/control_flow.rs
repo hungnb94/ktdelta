@@ -44,7 +44,7 @@ impl Parser<'_> {
         self.expression();
     }
 
-    /// The body of a branch or loop: a block, a statement or nothing.
+    /// The body of a branch or loop: a block, an expression or nothing.
     fn body(&mut self, node: crate::syntax::SyntaxKind) {
         let marker = self.start();
         if self.at(LBRACE) {
@@ -53,7 +53,7 @@ impl Parser<'_> {
             self.current(),
             SEMICOLON | ELSE_KEYWORD | RBRACE | RPAR | EOF
         ) {
-            self.nested((), Parser::statement);
+            self.nested((), Parser::expression_statement);
         }
         self.done(marker, node);
     }
@@ -133,7 +133,7 @@ impl Parser<'_> {
         if self.at(LBRACE) {
             self.braced_body();
         } else {
-            self.statement();
+            self.expression_statement();
         }
         self.eat(SEMICOLON);
         self.done(entry, WHEN_ENTRY);

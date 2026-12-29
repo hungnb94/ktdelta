@@ -354,3 +354,51 @@ fn a_reference_on_the_next_line_starts_a_new_statement() {
          CALLABLE_REFERENCE_EXPRESSION(COLONCOLON REFERENCE_EXPRESSION(IDENTIFIER)))"
     );
 }
+
+#[test]
+fn a_soft_keyword_ending_a_branch_is_not_a_modifier_of_the_next_declaration() {
+    for word in [
+        "data",
+        "value",
+        "inner",
+        "open",
+        "inline",
+        "enum",
+        "annotation",
+        "sealed",
+        "internal",
+        "override",
+    ] {
+        for source in [
+            format!("fun a() = if (c) x else {word}\n\nfun b() = 1\n"),
+            format!("val a = if (c) {word}\nval b = 1\n"),
+            format!("fun a() {{\n    while (c) {word}\n    val b = 1\n}}\n"),
+            format!("fun a() {{\n    for (i in x) {word}\n    fun b() = 1\n}}\n"),
+            format!(
+                "fun a() {{\n    val v =\n        when {{\n            else -> {word}\n        }}\n}}\n"
+            ),
+        ] {
+            let tree = parsed(&source);
+            assert!(
+                tree.descendants(tree.root())
+                    .all(|node| tree.kind(node) != SyntaxKind::MODIFIER_LIST),
+                "{source:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_modifier_on_its_own_line_belongs_to_the_declaration_below() {
+    for source in [
+        "data\nclass A(val x: Int)\n",
+        "fun a() {\n    run {\n        data\n        fun x() = 1\n    }\n}\n",
+    ] {
+        first(source, SyntaxKind::MODIFIER_LIST);
+    }
+}
+
+#[test]
+fn a_declaration_is_not_a_branch_body() {
+    assert!(parse("fun a() {\n    if (c) val x = 1\n}\n").is_err());
+}
