@@ -1,5 +1,3 @@
-//! ktlint's `binary-expression-wrapping`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};
@@ -23,7 +21,6 @@ fn code_line(tree: &Tree, node: NodeId) -> Vec<NodeId> {
         .collect()
 }
 
-/// Whether the line up to the end of `node` is too long.
 fn ends_too_far(tree: &Tree, node: NodeId, max_line_length: usize) -> bool {
     let last = tree.last_leaf_or_self(node);
     let line: Vec<NodeId> = code_line(tree, node)

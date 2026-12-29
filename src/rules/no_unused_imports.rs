@@ -1,5 +1,3 @@
-//! ktlint's `no-unused-imports`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use std::collections::HashSet;
 

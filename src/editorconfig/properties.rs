@@ -1,5 +1,3 @@
-//! The properties ktlint 1.8.0 reads, with its per code style defaults.
-
 use std::collections::{HashMap, HashSet};
 
 use super::code_style::CodeStyle;
@@ -61,7 +59,6 @@ impl Default for Config {
 }
 
 impl Config {
-    /// Builds the configuration from merged `.editorconfig` properties.
     pub fn from_properties(properties: &HashMap<String, String>) -> Config {
         let value = |name: &str| properties.get(name).map(|v| v.trim().to_lowercase());
         let flag = |name: &str, default: bool| match value(name).as_deref() {
@@ -183,7 +180,6 @@ impl Config {
         }
     }
 
-    /// The explicit state of a `ktlint...` execution property.
     pub fn switch(&self, property: &str) -> Option<bool> {
         self.switches.get(property).copied()
     }

@@ -17,7 +17,6 @@ pub(super) enum Entry {
     },
 }
 
-/// What an import directive imports.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(super) struct ImportPath {
     /// The qualified name without backticks.
@@ -35,7 +34,6 @@ impl ImportPath {
         }
     }
 
-    /// The text imports are sorted by.
     pub(super) fn sort_text(&self) -> String {
         match &self.alias {
             Some(alias) => format!("{} as {alias}", self.path()),
@@ -174,7 +172,6 @@ impl Entry {
     }
 }
 
-/// The position of the layout entry `import` belongs to.
 pub(super) fn index_of(layout: &[Entry], import: &ImportPath) -> Option<usize> {
     let mut best: Option<usize> = None;
     for (index, entry) in layout.iter().enumerate() {

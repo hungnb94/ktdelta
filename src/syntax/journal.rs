@@ -1,5 +1,3 @@
-//! Tree mutations and the undo journal behind them.
-
 use super::SyntaxKind::{self, WHITE_SPACE};
 use super::{NodeId, Tree};
 
@@ -75,7 +73,6 @@ impl TextChange {
 }
 
 impl Tree {
-    /// Starts a transaction.
     pub fn begin(&mut self) -> Mark {
         self.journal.recording = true;
         self.journal.edit = None;
@@ -85,7 +82,6 @@ impl Tree {
         }
     }
 
-    /// The text range changed since `begin`, if any text was touched.
     pub fn changes_since(&self, _mark: Mark) -> Option<&TextChange> {
         self.journal.edit.as_ref()
     }

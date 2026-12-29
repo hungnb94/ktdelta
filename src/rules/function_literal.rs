@@ -1,5 +1,3 @@
-//! ktlint's `function-literal`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree, utf16_len};
@@ -40,7 +38,6 @@ fn line_length_until(tree: &Tree, node: NodeId, last: Option<NodeId>) -> usize {
     tree.line_length(&line)
 }
 
-/// The length of the parameters when written on one line.
 fn single_line_length(tree: &Tree, list: NodeId) -> usize {
     let first = tree.first_leaf_or_self(list);
     let stop = tree.next_leaf(tree.last_leaf_or_self(list));

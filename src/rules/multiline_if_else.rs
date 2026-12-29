@@ -1,5 +1,3 @@
-//! ktlint's `multiline-if-else`.
-
 use super::braces::{space_after_block, wrap_in_block};
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;

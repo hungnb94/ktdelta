@@ -1,5 +1,3 @@
-//! `ktdelta hook claude`: formats the file a Claude Code tool has just edited.
-
 use std::io::{self, Read};
 use std::path::PathBuf;
 
@@ -10,7 +8,6 @@ use super::process::format_file;
 use crate::editorconfig::EditorConfigCache;
 use crate::git::GitCli;
 
-/// The `.kt` file named by the PostToolUse `input`, when there is one.
 fn edited_file(input: &str) -> Result<Option<PathBuf>, serde_json::Error> {
     let event: Value = serde_json::from_str(input)?;
     let Some(file) = event["tool_input"]["file_path"].as_str() else {
@@ -21,8 +18,7 @@ fn edited_file(input: &str) -> Result<Option<PathBuf>, serde_json::Error> {
     Ok((is_kotlin(&path) && path.is_file()).then_some(path))
 }
 
-/// Reads the event from stdin and returns the exit code. Claude Code shows
-/// stderr to the model only on exit code 2.
+/// Claude Code shows stderr to the model only on exit code 2.
 pub(super) fn run() -> u8 {
     let mut input = String::new();
     if let Err(error) = io::stdin().read_to_string(&mut input) {

@@ -1,5 +1,3 @@
-//! ktlint's `if-else-wrapping`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId, Tree};

@@ -1,5 +1,3 @@
-//! ktlint's `try-catch-finally-spacing`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, KindSet, NodeId};

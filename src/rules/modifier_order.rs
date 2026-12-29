@@ -1,5 +1,3 @@
-//! ktlint's `modifier-order`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::{self, *};
 use crate::syntax::{KindSet, NodeId};

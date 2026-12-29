@@ -1,5 +1,3 @@
-//! A throwaway git repository to run the binary in.
-
 #![allow(dead_code)]
 
 use std::fs;

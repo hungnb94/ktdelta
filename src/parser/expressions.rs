@@ -1,5 +1,3 @@
-//! Expressions by operator precedence.
-
 use crate::syntax::SyntaxKind::{self, *};
 
 use super::{Completed, Parser};
@@ -211,7 +209,6 @@ impl Parser<'_> {
         }
     }
 
-    /// Type arguments, value arguments and trailing lambdas after `callee`.
     /// `None` if the current token does not start a call.
     fn call_suffix(&mut self, callee: Completed, name: bool) -> Option<Completed> {
         let type_arguments = self.at(LT);

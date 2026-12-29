@@ -1,5 +1,3 @@
-//! ktlint's `no-line-break-before-assignment`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};
@@ -11,7 +9,6 @@ pub(super) const ENTRY: RuleEntry = RuleEntry {
 
 struct NoLineBreakBeforeAssignment;
 
-/// Puts `=` right behind the code that precedes it.
 fn move_assignment(tree: &mut Tree, assignment: NodeId) {
     let Some(before) = tree
         .prev_siblings(assignment)

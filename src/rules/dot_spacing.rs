@@ -1,5 +1,3 @@
-//! ktlint's `dot-spacing`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::NodeId;
 

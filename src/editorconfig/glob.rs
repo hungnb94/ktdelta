@@ -1,5 +1,3 @@
-//! Section name globs.
-
 /// Whether the section `pattern` covers `path`, given relative to the folder of
 /// its `.editorconfig` with `/` separators.
 pub fn section_matches(pattern: &str, path: &str) -> bool {

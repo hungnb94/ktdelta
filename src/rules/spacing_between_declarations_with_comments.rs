@@ -1,5 +1,3 @@
-//! ktlint's `spacing-between-declarations-with-comments`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::token_sets::COMMENTS;
 use crate::syntax::{KindSet, NodeId};

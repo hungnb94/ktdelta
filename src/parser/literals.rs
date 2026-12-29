@@ -1,5 +1,3 @@
-//! Constants, strings, `this`, `super`, lambdas and other literals.
-
 use crate::syntax::SyntaxKind::*;
 
 use super::{Completed, Parser};

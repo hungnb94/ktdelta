@@ -1,5 +1,3 @@
-//! ktlint's `class-signature`.
-
 use crate::editorconfig::{CodeStyle, OFF};
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
@@ -64,7 +62,6 @@ fn first_in_signature(tree: &Tree, class: NodeId) -> Option<NodeId> {
         .or_else(|| tree.next_code_sibling(modifiers))
 }
 
-/// The length of the signature line, with or without the super types.
 fn signature_length(tree: &Tree, class: NodeId, exclude_super_types: bool) -> isize {
     let text: usize = signature_leaves(tree, class, exclude_super_types)
         .iter()

@@ -1,5 +1,3 @@
-//! Which current lines are unchanged original lines that no fix may touch.
-
 use std::ops::RangeInclusive;
 
 use crate::syntax::TextChange;
@@ -32,7 +30,6 @@ impl LockedLines {
         }
     }
 
-    /// The original line each current line is locked to.
     pub fn origins(&self) -> &[Option<u32>] {
         &self.origins
     }
@@ -150,7 +147,6 @@ mod tests {
         tree.children(tree.root()).nth(index).unwrap()
     }
 
-    /// Applies `edit` with only the `changed` lines unlocked.
     fn fix(
         source: &str,
         changed: &[RangeInclusive<usize>],

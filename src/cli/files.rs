@@ -1,5 +1,3 @@
-//! Finds the `.kt` files a command works on.
-
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::ops::RangeInclusive;
@@ -8,10 +6,8 @@ use std::path::{Path, PathBuf};
 use super::process::FileError;
 use crate::git::{ChangeSource, RepositoryChanges};
 
-/// One file and which of its lines count.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Target {
-    /// Every line.
     Whole(PathBuf),
     /// The lines git reports for this file.
     Changed(PathBuf),
@@ -31,7 +27,6 @@ pub fn is_kotlin(path: &Path) -> bool {
     path.extension().is_some_and(|extension| extension == "kt")
 }
 
-/// Targets by the path to print, one per file on disk.
 #[derive(Default)]
 struct Targets {
     by_path: BTreeMap<PathBuf, Target>,
@@ -52,7 +47,6 @@ fn is_hidden(name: &std::ffi::OsStr) -> bool {
     name.as_encoded_bytes().starts_with(b".")
 }
 
-/// Collects the `.kt` files below `folder` and what could not be read.
 fn walk(folder: &Path, found: &mut Vec<PathBuf>, failed: &mut Vec<(PathBuf, FileError)>) {
     let mut fail = |error| failed.push((folder.to_path_buf(), FileError::Read(error)));
     let entries = match fs::read_dir(folder) {
@@ -83,7 +77,6 @@ fn walk(folder: &Path, found: &mut Vec<PathBuf>, failed: &mut Vec<(PathBuf, File
     }
 }
 
-/// Whether a folder between `base` and the file is hidden.
 fn is_in_hidden_folder(path: &Path, base: &Path) -> bool {
     path.strip_prefix(base)
         .ok()
@@ -91,7 +84,6 @@ fn is_in_hidden_folder(path: &Path, base: &Path) -> bool {
         .is_some_and(|folders| folders.iter().any(is_hidden))
 }
 
-/// The changed files below `folder`, named below the path the user gave.
 fn changed_below(
     folder: &Path,
     source: &dyn ChangeSource,
@@ -118,7 +110,6 @@ fn changed_below(
     Ok(())
 }
 
-/// Whether a file that is not on disk can still be checked in the index.
 fn is_only_staged(path: &Path, source: Option<&dyn ChangeSource>, staged: bool) -> bool {
     staged && is_kotlin(path) && source.is_some_and(|source| source.staged_content(path).is_ok())
 }

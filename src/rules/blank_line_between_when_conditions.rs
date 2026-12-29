@@ -1,5 +1,3 @@
-//! ktlint's `blank-line-between-when-conditions`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};

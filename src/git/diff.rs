@@ -2,7 +2,6 @@
 
 use std::ops::RangeInclusive;
 
-/// What the diff says about one file.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct FileDiff {
     /// The path relative to the repository root, absent for a section without

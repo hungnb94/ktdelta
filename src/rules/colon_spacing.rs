@@ -1,5 +1,3 @@
-//! ktlint's `colon-spacing`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};
@@ -26,7 +24,6 @@ fn space_after_unwanted(tree: &Tree, colon: NodeId) -> bool {
     matches!(tree.parent_kind(colon), Some(ANNOTATION | ANNOTATION_ENTRY))
 }
 
-/// Moves a colon that starts a line up to the end of the previous one.
 fn join_colon(tree: &mut Tree, colon: NodeId, newline: NodeId) {
     let mut between: Vec<NodeId> = tree
         .prev_siblings(colon)

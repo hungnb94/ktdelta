@@ -1,5 +1,3 @@
-//! ktlint's `no-consecutive-blank-lines`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};

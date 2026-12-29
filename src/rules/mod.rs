@@ -1,5 +1,3 @@
-//! The registry of formatting rules.
-
 use crate::engine::RuleEntry;
 
 mod annotation;

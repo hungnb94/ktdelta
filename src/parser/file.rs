@@ -1,5 +1,3 @@
-//! The file header and the top level.
-
 use crate::syntax::SyntaxKind::*;
 
 use super::Parser;

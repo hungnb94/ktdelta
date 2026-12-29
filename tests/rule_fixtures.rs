@@ -13,7 +13,6 @@ fn folders(path: &Path) -> Vec<PathBuf> {
     found
 }
 
-/// What is wrong with one sample, if anything.
 fn failure(cache: &EditorConfigCache, sample: &Path) -> Option<String> {
     let input = sample.join("input.kt");
     let config = cache.config_for(&input).unwrap();

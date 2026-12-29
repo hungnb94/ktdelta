@@ -42,7 +42,6 @@ impl Suppressions {
         }
     }
 
-    /// Whether the standard rule `rule` must not visit `node`.
     pub fn is_suppressed(&mut self, tree: &Tree, node: NodeId, rule: &str) -> bool {
         if self.revision != tree.revision() {
             self.revision = tree.revision();
@@ -193,7 +192,6 @@ mod tests {
     use super::*;
     use crate::parser::parse;
 
-    /// Whether `rule` is suppressed on the property named `name`.
     fn suppressed(source: &str, config: &Config, name: &str, rule: &str) -> bool {
         let tree = parse(source).unwrap();
         let node = tree

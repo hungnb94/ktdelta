@@ -51,7 +51,6 @@ pub struct FormatResult {
     pub violations: Vec<Violation>,
 }
 
-/// Formats a whole file.
 pub fn format_all(source: &str, config: &Config) -> Result<FormatResult, FormatError> {
     run_format(registry(), source, config, None)
 }
@@ -86,7 +85,6 @@ fn given<'c, E>(changed: &'c [RangeInclusive<usize>]) -> ChangedLines<'c, E> {
     Box::new(move || Ok(changed.to_vec()))
 }
 
-/// `format_all` or `format_changed` with the given rules.
 pub fn run_format(
     rules: &[RuleEntry],
     source: &str,
@@ -172,7 +170,6 @@ fn format_source<E: From<FormatError>>(
     })
 }
 
-/// `check_all` or `check_changed` with the given rules.
 pub fn run_check(
     rules: &[RuleEntry],
     source: &str,
@@ -213,7 +210,6 @@ enum Visit {
     Exit(NodeId),
 }
 
-/// The state shared by the rules run over one file.
 struct Run<'a> {
     tree: Tree,
     config: &'a Config,

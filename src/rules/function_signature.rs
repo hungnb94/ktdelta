@@ -1,5 +1,3 @@
-//! ktlint's `function-signature`.
-
 use crate::editorconfig::{BodyExpressionWrapping, CodeStyle, OFF};
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
@@ -73,7 +71,6 @@ fn first_code_leaf(tree: &Tree, fun: NodeId) -> Option<NodeId> {
         .map(|n| tree.first_leaf_or_self(n))
 }
 
-/// The leaves from the start of the signature up to the start of the body.
 fn signature_leaves(tree: &Tree, fun: NodeId) -> Vec<NodeId> {
     let first = first_code_leaf(tree, fun);
     let block_start = tree

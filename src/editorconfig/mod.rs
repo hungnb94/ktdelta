@@ -1,5 +1,3 @@
-//! `.editorconfig` lookup: the file's folder and its parents, nearest wins.
-
 mod code_style;
 mod glob;
 mod parse;
@@ -15,19 +13,16 @@ use parse::EditorConfigFile;
 pub use code_style::CodeStyle;
 pub use properties::{BodyExpressionWrapping, Config, EndOfLine, OFF};
 
-/// Parsed `.editorconfig` files by folder, shared between threads.
 #[derive(Debug, Default)]
 pub struct EditorConfigCache {
     folders: Mutex<HashMap<PathBuf, Option<Arc<EditorConfigFile>>>>,
 }
 
 impl EditorConfigCache {
-    /// The configuration of the file at `path`.
     pub fn config_for(&self, path: &Path) -> io::Result<Config> {
         Ok(Config::from_properties(&self.properties_for(path)?))
     }
 
-    /// The properties that apply to the file at `path`.
     pub fn properties_for(&self, path: &Path) -> io::Result<HashMap<String, String>> {
         let path = std::path::absolute(path)?;
         let mut applicable = Vec::new();

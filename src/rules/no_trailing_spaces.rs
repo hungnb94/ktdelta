@@ -1,5 +1,3 @@
-//! ktlint's `no-trailing-spaces`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{NodeId, Tree};
@@ -11,7 +9,6 @@ pub(super) const ENTRY: RuleEntry = RuleEntry {
 
 struct NoTrailingSpaces;
 
-/// `text` with the spaces in front of each newline removed.
 fn trim_before_newlines(text: &str) -> String {
     let mut parts: Vec<&str> = text.split('\n').collect();
     let last = parts.len() - 1;

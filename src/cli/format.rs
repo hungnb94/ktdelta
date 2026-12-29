@@ -1,5 +1,3 @@
-//! `ktdelta format`.
-
 use std::path::PathBuf;
 
 use rayon::prelude::*;
@@ -9,7 +7,6 @@ use super::process::format_file;
 use crate::editorconfig::EditorConfigCache;
 use crate::git::{ChangeSource, GitCli};
 
-/// Formats and returns the exit code.
 pub(super) fn run(all: bool, paths: &[PathBuf]) -> u8 {
     let git = GitCli;
     let source = (!all).then_some(&git as &dyn ChangeSource);

@@ -65,7 +65,6 @@ impl Tree {
         self.root
     }
 
-    /// The text of the whole file.
     pub fn source(&self) -> &str {
         &self.text
     }
@@ -235,7 +234,6 @@ impl Tree {
         offset
     }
 
-    /// The byte offset of an attached node in the file.
     pub fn start_offset(&self, node: NodeId) -> usize {
         let mut cache = self.offsets.borrow_mut();
         // Nodes added without a new revision are detached and need no offset.

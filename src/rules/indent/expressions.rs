@@ -1,6 +1,3 @@
-//! The indent levels expressions and control flow open, the closing quotes of
-//! multiline strings, and the characters an indent is made of.
-
 use super::Indent;
 use super::context::Span;
 use crate::editorconfig::CodeStyle;
@@ -270,7 +267,6 @@ fn is_function_body(tree: &Tree, template: NodeId) -> bool {
             == Some(FUN)
 }
 
-/// Whether the lines of a multiline string are indented with tabs and spaces.
 fn has_mixed_indentation(text: &str) -> bool {
     let lines: Vec<&str> = text
         .split('\n')
@@ -285,7 +281,6 @@ fn has_mixed_indentation(text: &str) -> bool {
     characters.any(|c| Some(c) != first)
 }
 
-/// `indent` rewritten with the configured indent character.
 pub(super) fn normalized_indent(
     tree: &Tree,
     config: &IndentConfig,

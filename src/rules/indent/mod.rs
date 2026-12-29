@@ -141,7 +141,6 @@ impl Indent {
         }
     }
 
-    /// The indent the line that `space` ends has to get.
     fn expected_indent(&self, tree: &Tree, space: NodeId) -> String {
         let Some(context) = self.stack.top() else {
             return String::new();

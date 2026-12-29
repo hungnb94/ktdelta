@@ -1,5 +1,3 @@
-//! ktlint's `no-semi`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::{self, *};
 use crate::syntax::{KindSet, NodeId, Tree};

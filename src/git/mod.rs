@@ -1,5 +1,3 @@
-//! Which lines git reports as added or modified.
-
 mod cli;
 mod diff;
 #[cfg(test)]
@@ -17,7 +15,6 @@ pub use fake::FakeChanges;
 /// The changed line range of an untracked file.
 pub const WHOLE_FILE: RangeInclusive<usize> = RangeInclusive::new(1, usize::MAX);
 
-/// The changed files of one repository.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct RepositoryChanges {
     /// The 1-based changed line ranges per absolute path.
@@ -26,7 +23,6 @@ pub struct RepositoryChanges {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum GitError {
-    /// git could not be started.
     Unavailable(String),
     /// git failed, with its first error line.
     Failed(String),
@@ -52,13 +48,11 @@ pub trait ChangeSource: Sync {
         staged: bool,
     ) -> Result<Vec<RangeInclusive<usize>>, GitError>;
 
-    /// Every changed file of the repository holding the folder `inside`.
     fn repository_changes(
         &self,
         inside: &Path,
         staged: bool,
     ) -> Result<RepositoryChanges, GitError>;
 
-    /// The content of `file` in the index.
     fn staged_content(&self, file: &Path) -> Result<Vec<u8>, GitError>;
 }

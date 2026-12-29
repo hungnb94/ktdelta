@@ -1,4 +1,4 @@
-/// A violation that formatting would fix. Line and column are 1-based.
+/// Line and column are 1-based.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Violation {
     pub line: usize,

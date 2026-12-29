@@ -1,16 +1,12 @@
-//! Classes, functions, properties and the other declarations.
-
 use crate::syntax::SyntaxKind::{self, *};
 
 use super::Parser;
 
 impl Parser<'_> {
-    /// A top level or class member declaration.
     pub(super) fn member(&mut self) {
         self.declaration(false);
     }
 
-    /// Whether the modifiers and annotations ahead lead to a declaration.
     pub(super) fn at_declaration(&self) -> bool {
         let mut n = 0;
         let mut companion = false;
@@ -45,7 +41,6 @@ impl Parser<'_> {
         }
     }
 
-    /// The position following the annotation starting at position `at`.
     pub(super) fn after_annotation(&self, at: usize) -> Option<usize> {
         let mut n = at + 1;
         if self.nth(n + 1) == COLON {
@@ -312,7 +307,6 @@ impl Parser<'_> {
         self.done(parameter, VALUE_PARAMETER);
     }
 
-    /// The position of the dot that ends a receiver type, if there is one.
     fn receiver_dot(&self) -> Option<usize> {
         let mut depth = 0usize;
         let mut dot = None;
@@ -339,7 +333,6 @@ impl Parser<'_> {
         dot
     }
 
-    /// The receiver type and dot of an extension declaration, if present.
     fn receiver(&mut self) {
         let Some(dot) = self.receiver_dot() else {
             return;

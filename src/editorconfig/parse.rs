@@ -1,5 +1,3 @@
-//! The `.editorconfig` file format.
-
 #[derive(Debug, Default)]
 pub struct Section {
     pub pattern: String,

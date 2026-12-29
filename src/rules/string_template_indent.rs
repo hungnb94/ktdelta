@@ -1,5 +1,3 @@
-//! ktlint's `string-template-indent`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, IndentStyle, KindSet, NodeId, Tree};

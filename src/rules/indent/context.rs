@@ -1,5 +1,3 @@
-//! The stack of indent levels the rule keeps while it walks the tree.
-
 use crate::syntax::{NodeId, Tree};
 
 pub(super) struct IndentContext {
@@ -23,7 +21,6 @@ impl IndentContext {
     }
 }
 
-/// What a new context sets besides its defaults.
 pub(super) struct Span {
     from: NodeId,
     to: Option<NodeId>,
@@ -90,7 +87,6 @@ impl ContextStack {
         self.top().map(IndentContext::indent).unwrap_or_default()
     }
 
-    /// The nearest context that was not opened by a node matching `skip`.
     pub(super) fn nearest_not(&self, skip: impl Fn(NodeId) -> bool) -> Option<&IndentContext> {
         self.0.iter().rev().find(|context| !skip(context.from))
     }

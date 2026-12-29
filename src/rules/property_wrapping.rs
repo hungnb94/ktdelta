@@ -1,5 +1,3 @@
-//! ktlint's `property-wrapping`.
-
 use super::line_wrapping::{length_until, line_start, newline_after, newline_before};
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;

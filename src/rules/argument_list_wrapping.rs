@@ -1,5 +1,3 @@
-//! ktlint's `argument-list-wrapping`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::token_sets::CONTROL_FLOW_KEYWORDS;
@@ -26,7 +24,6 @@ struct ArgumentListWrapping {
     ignore_from: usize,
 }
 
-/// Whether `node` holds a line break that is not inside a lambda.
 fn has_newline_outside_lambdas(tree: &Tree, node: NodeId) -> bool {
     tree.children(node).any(|child| match tree.kind(child) {
         WHITE_SPACE | COLLECTION_LITERAL_EXPRESSION => tree.text_contains(child, '\n'),

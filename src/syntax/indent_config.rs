@@ -1,5 +1,3 @@
-//! ktlint's `IndentConfig`.
-
 use super::{NodeId, Tree};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,7 +33,6 @@ impl IndentConfig {
         self.tab_width == 0
     }
 
-    /// One level of indentation.
     pub fn indent(&self) -> &str {
         &self.indent
     }

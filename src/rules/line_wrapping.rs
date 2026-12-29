@@ -4,7 +4,6 @@ use crate::engine::RuleContext;
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{IndentConfig, NodeId, Tree, utf16_len};
 
-/// The leaf from which the line of `node` is measured.
 pub(super) fn line_start(tree: &Tree, node: NodeId) -> NodeId {
     let first = tree.first_leaf_or_self(node);
     tree.child_of_kind(node, IDENTIFIER)

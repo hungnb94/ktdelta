@@ -142,7 +142,6 @@ impl<'a> Parser<'a> {
         })
     }
 
-    /// The soft keyword the `n`th token spells, if it is an identifier.
     fn nth_soft(&self, n: usize) -> Option<SyntaxKind> {
         if self.nth(n) == IDENTIFIER {
             lexer::soft_keyword(self.nth_text(n))

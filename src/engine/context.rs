@@ -1,5 +1,3 @@
-//! The rule interface and the transaction every fix goes through.
-
 use super::locked_lines::LockedLines;
 use super::violation::Violation;
 use crate::editorconfig::{Config, OFF};
@@ -8,7 +6,6 @@ use crate::syntax::{KindSet, NodeId, Tree, utf16_len};
 /// A formatting rule. A new instance is created for each traversal, and nodes
 /// are visited depth first.
 pub trait Rule {
-    /// The node kinds the rule wants to visit.
     fn interests(&self) -> KindSet {
         KindSet::ALL
     }
@@ -22,7 +19,6 @@ pub trait Rule {
     fn after_last_node(&mut self, _cx: &mut RuleContext<'_>) {}
 }
 
-/// A rule that must run after another one.
 #[derive(Clone, Copy, Debug)]
 pub struct RunAfter {
     pub rule: &'static str,
@@ -46,7 +42,6 @@ impl RunAfter {
     }
 }
 
-/// What decides whether and when a rule runs.
 #[derive(Clone, Copy, Debug)]
 pub struct RuleMeta {
     /// The id without its rule set, such as `indent`.
@@ -57,7 +52,6 @@ pub struct RuleMeta {
     pub experimental: bool,
     pub only_when_enabled_explicitly: bool,
     pub run_as_late_as_possible: bool,
-    /// Visits suppressed nodes too.
     pub ignores_suppressions: bool,
     pub run_after: &'static [RunAfter],
 }
@@ -112,7 +106,6 @@ impl RuleMeta {
     }
 }
 
-/// A registered rule.
 #[derive(Clone, Copy)]
 pub struct RuleEntry {
     pub meta: RuleMeta,
@@ -122,7 +115,6 @@ pub struct RuleEntry {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[must_use = "a rule must not update its state for a skipped fix"]
 pub enum Outcome {
-    /// The tree now contains the edit.
     Fixed,
     /// The tree is unchanged: the fix touches a locked line, or only checks run.
     Skipped,
@@ -160,13 +152,11 @@ impl<'a> RuleContext<'a> {
         }
     }
 
-    /// Reports violations without keeping any fix.
     pub fn check_only(mut self) -> RuleContext<'a> {
         self.check_only = true;
         self
     }
 
-    /// Skips every fix that would change one of these lines.
     pub fn locking(mut self, locked: &'a mut LockedLines) -> RuleContext<'a> {
         self.locked = Some(locked);
         self

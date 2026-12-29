@@ -1,5 +1,3 @@
-//! ktlint's `no-line-break-after-else`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};

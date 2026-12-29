@@ -1,5 +1,3 @@
-//! ktlint's `type-parameter-list-spacing`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};
@@ -48,7 +46,6 @@ fn expect_single_space(node: NodeId, cx: &mut RuleContext<'_>) {
     }
 }
 
-/// The whitespace following `list` whose next code sibling is of `kind`.
 fn space_before_sibling(
     list: NodeId,
     kind: crate::syntax::SyntaxKind,

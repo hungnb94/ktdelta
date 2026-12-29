@@ -1,5 +1,3 @@
-//! The indent levels declarations, blocks, lists and KDoc open.
-
 use super::Indent;
 use super::context::Span;
 use crate::editorconfig::CodeStyle;
@@ -8,7 +6,6 @@ use crate::syntax::{NodeId, Tree};
 
 const TYPE_CONSTRAINT_INDENT: &str = "      ";
 
-/// The first node of a parameter or constructor behind its annotations.
 fn skip_annotations(tree: &Tree, node: NodeId) -> NodeId {
     tree.child_of_kind(node, MODIFIER_LIST)
         .and_then(|list| {

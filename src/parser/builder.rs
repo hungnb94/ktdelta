@@ -1,5 +1,3 @@
-//! Turns parser events into a tree, placing whitespace and comments.
-
 use crate::syntax::SyntaxKind::{self, *};
 use crate::syntax::kdoc::{self, KDocElement};
 use crate::syntax::lexer::Token;

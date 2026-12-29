@@ -1,5 +1,3 @@
-//! ktlint's `spacing-around-angle-brackets`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};

@@ -1,5 +1,3 @@
-//! ktlint's `no-single-line-block-comment`.
-
 use crate::engine::RunAfter;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;

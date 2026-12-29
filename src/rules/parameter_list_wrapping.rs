@@ -1,5 +1,3 @@
-//! ktlint's `parameter-list-wrapping`.
-
 use crate::editorconfig::CodeStyle;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
@@ -112,7 +110,6 @@ fn needs_wrapping(tree: &Tree, list: NodeId, style: CodeStyle, max_line_length: 
     tree.text_contains(list, '\n') || line_is_too_long(tree, list, max_line_length)
 }
 
-/// The newline and indent in front of a parameter or the closing parenthesis.
 fn intended_indent(tree: &Tree, list: NodeId, is_parameter: bool, indent: &IndentConfig) -> String {
     let level = indent.indent_level_from(&tree.indent_without_newline(list));
     let level = level + usize::from(is_parameter);

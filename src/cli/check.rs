@@ -1,5 +1,3 @@
-//! `ktdelta check`.
-
 use std::io::{self, Write};
 use std::path::PathBuf;
 
@@ -10,7 +8,6 @@ use super::process::check_file;
 use crate::editorconfig::EditorConfigCache;
 use crate::git::{ChangeSource, GitCli};
 
-/// Prints what `format` would fix and returns the exit code.
 pub(super) fn run(all: bool, staged: bool, paths: &[PathBuf]) -> u8 {
     let git = GitCli;
     let source = (!all).then_some(&git as &dyn ChangeSource);

@@ -1,5 +1,3 @@
-//! Modifier lists, annotations and context receivers.
-
 use crate::syntax::SyntaxKind::{self, *};
 
 use super::Parser;
@@ -48,7 +46,6 @@ fn can_follow_modifier(kind: SyntaxKind) -> bool {
 }
 
 impl Parser<'_> {
-    /// The modifier the `n`th token stands for, if it is used as one.
     pub(super) fn nth_modifier(&self, n: usize) -> Option<SyntaxKind> {
         match self.nth(n) {
             IN_KEYWORD => Some(IN_KEYWORD),
@@ -64,7 +61,6 @@ impl Parser<'_> {
         self.at_soft(CONTEXT_KEYWORD) && self.nth(1) == LPAR
     }
 
-    /// Parses a `MODIFIER_LIST` if any modifier or annotation is present.
     pub(super) fn modifiers(&mut self) {
         if !(self.at(AT) || self.nth_modifier(0).is_some() || self.at_context_receivers()) {
             return;

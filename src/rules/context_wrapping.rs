@@ -4,9 +4,7 @@ use crate::engine::RuleContext;
 use crate::syntax::SyntaxKind::{self, *};
 use crate::syntax::{IndentConfig, NodeId, Tree, utf16_len};
 
-/// How the two rules name what they wrap.
 pub(super) struct Wording {
-    /// The kind of the list items.
     pub(super) item: SyntaxKind,
     pub(super) name: &'static str,
 }
@@ -73,7 +71,6 @@ fn is_too_long(tree: &Tree, node: NodeId, text: &str, max_line_length: usize) ->
         && utf16_len(&tree.indent_without_newline(node)) + utf16_len(text) > max_line_length
 }
 
-/// Wraps the type arguments of a too long context entry.
 pub(super) fn wrap_type_arguments(
     list: NodeId,
     name: &str,
@@ -116,7 +113,6 @@ pub(super) fn wrap_type_arguments(
     }
 }
 
-/// Whether `list` belongs to the type of a parameter in a parameter list.
 pub(super) fn parameter_list_of_type(tree: &Tree, list: NodeId) -> Option<NodeId> {
     let function_type = tree
         .parent(list)

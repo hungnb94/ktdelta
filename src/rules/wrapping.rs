@@ -1,5 +1,3 @@
-//! ktlint's `wrapping`.
-
 use super::line_wrapping::{newline_after, newline_before};
 use crate::editorconfig::OFF;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
@@ -70,7 +68,6 @@ fn is_followed_by_lambda_parameters(tree: &Tree, node: NodeId) -> bool {
         && tree.is_before_code_sibling(node, VALUE_PARAMETER_LIST)
 }
 
-/// Whether `node` holds a line break outside the children of the ignored kinds.
 fn has_line_break(tree: &Tree, node: NodeId, ignored: &[SyntaxKind]) -> bool {
     if tree.is_white_space_with_newline(node) {
         return true;
@@ -84,7 +81,6 @@ fn has_line_break(tree: &Tree, node: NodeId, ignored: &[SyntaxKind]) -> bool {
             .any(|n| tree.text_contains(n, '\n') && !ignored.contains(&tree.kind(n)))
 }
 
-/// Whether `node` is in the header of a `for` loop written on one line.
 fn is_part_of_single_line_for_header(tree: &Tree, node: NodeId) -> bool {
     let Some(parent) = tree.parent(node).filter(|&n| tree.kind(n) == FOR) else {
         return false;
@@ -346,7 +342,6 @@ impl Wrapping {
         }
     }
 
-    /// Whether the body of a `when` entry may stay behind its arrow.
     fn must_be_followed_by_newline(tree: &Tree, arrow: NodeId) -> bool {
         let next = tree.next_code_sibling(arrow);
         let mut left = next

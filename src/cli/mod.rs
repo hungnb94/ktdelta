@@ -1,5 +1,3 @@
-//! The command line: which files to look at and what to do with each.
-
 mod args;
 mod check;
 mod files;

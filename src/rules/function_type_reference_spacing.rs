@@ -1,5 +1,3 @@
-//! ktlint's `function-type-reference-spacing`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};
@@ -11,7 +9,6 @@ pub(super) const ENTRY: RuleEntry = RuleEntry {
 
 struct FunctionTypeReferenceSpacing;
 
-/// Removes the whitespace between `first` and the parameter list.
 fn remove_spaces_from(first: NodeId, cx: &mut RuleContext<'_>) {
     let mut current = Some(first);
     while let Some(node) = current {

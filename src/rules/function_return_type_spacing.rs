@@ -1,5 +1,3 @@
-//! ktlint's `function-return-type-spacing`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree, utf16_len};
@@ -11,7 +9,6 @@ pub(super) const ENTRY: RuleEntry = RuleEntry {
 
 struct FunctionReturnTypeSpacing;
 
-/// The length of `leaves` up to the first line break.
 fn length_until_newline(tree: &Tree, leaves: impl Iterator<Item = NodeId>) -> usize {
     leaves
         .take_while(|&n| !tree.is_white_space_with_newline(n))

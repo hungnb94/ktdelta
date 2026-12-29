@@ -1,5 +1,3 @@
-//! ktlint's `import-ordering`.
-
 use super::import_layout::{self, Entry, ImportPath};
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;

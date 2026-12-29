@@ -1,5 +1,3 @@
-//! Runs rules over a syntax tree.
-
 mod context;
 mod enablement;
 mod line_endings;

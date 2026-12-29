@@ -26,7 +26,6 @@ fn parsed(source: &str) -> Tree {
     tree
 }
 
-/// The shape of the first node of this kind.
 fn first(source: &str, kind: SyntaxKind) -> String {
     let tree = parsed(source);
     let node = tree

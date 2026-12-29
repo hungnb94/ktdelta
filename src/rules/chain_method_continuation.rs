@@ -1,5 +1,3 @@
-//! ktlint's `chain-method-continuation`.
-
 use crate::editorconfig::OFF;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;

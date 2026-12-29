@@ -254,7 +254,6 @@ fn is_list_element(kind: SyntaxKind) -> bool {
     )
 }
 
-/// The declaration or expression the annotation goes on.
 fn suppression_target(tree: &Tree, node: NodeId, force_file: bool) -> NodeId {
     if !force_file && is_top_level(tree, node) {
         return node;
@@ -382,7 +381,6 @@ fn existing_annotation(tree: &Tree, target: NodeId) -> Option<(NodeId, &'static 
         })
 }
 
-/// The suppressions of an annotation with their nodes.
 fn existing_ids(tree: &Tree, entry: NodeId) -> Vec<(String, Option<NodeId>)> {
     if let Some(literal) = tree.find_descendant(entry, COLLECTION_LITERAL_EXPRESSION) {
         return tree
@@ -438,7 +436,6 @@ fn insert_suppression(tree: &mut Tree, node: NodeId, ids: &[String], force_file:
     }
 }
 
-/// Puts a new `@Suppress` on `target`.
 fn annotate(tree: &mut Tree, target: NodeId, arguments: &[NodeId]) {
     let kind = tree.kind(target);
     let indent = tree.indent(target);

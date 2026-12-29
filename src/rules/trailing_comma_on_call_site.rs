@@ -1,5 +1,3 @@
-//! ktlint's `trailing-comma-on-call-site`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId, Tree};

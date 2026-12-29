@@ -1,5 +1,3 @@
-//! ktlint's `annotation`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use std::collections::HashSet;
 
@@ -27,7 +25,6 @@ fn annotation_entries(tree: &Tree, list: NodeId) -> Vec<NodeId> {
         .collect()
 }
 
-/// Whether an entry precedes `node` with no line break between them.
 fn follows_entry_on_line(tree: &Tree, node: NodeId) -> bool {
     tree.prev_siblings(node)
         .take_while(|&n| !tree.is_white_space_with_newline(n))
@@ -44,7 +41,6 @@ fn newline_with_indent(tree: &Tree, list: NodeId) -> String {
     format!("\n{}", text.rsplit('\n').next().unwrap_or_default())
 }
 
-/// Whether the space in front of `node` holds no line break.
 fn is_inline_before(tree: &Tree, node: NodeId) -> bool {
     !tree.is_newline_space(tree.prev_leaf(node))
 }

@@ -104,17 +104,14 @@ impl Tree {
         node.is_some_and(|n| self.kind(n) == kind)
     }
 
-    /// Whether `node` exists and is whitespace holding a line break.
     pub fn is_newline_space(&self, node: Option<NodeId>) -> bool {
         node.is_some_and(|n| self.is_white_space_with_newline(n))
     }
 
-    /// Whether `node` exists and is whitespace within one line.
     pub fn is_inline_space(&self, node: Option<NodeId>) -> bool {
         node.is_some_and(|n| self.is_white_space_without_newline(n))
     }
 
-    /// The siblings after `node`, nearest first.
     pub fn next_siblings(&self, node: NodeId) -> impl Iterator<Item = NodeId> + '_ {
         std::iter::successors(self.next_sibling(node), move |&n| self.next_sibling(n))
     }
@@ -165,7 +162,6 @@ impl Tree {
         matches!(self.kind(node), VAL_KEYWORD | VAR_KEYWORD | VARARG_KEYWORD)
     }
 
-    /// The nearest parent of `node` with this kind.
     pub fn find_parent(&self, node: NodeId, kind: SyntaxKind) -> Option<NodeId> {
         self.ancestors(node).find(|&n| self.kind(n) == kind)
     }
@@ -188,7 +184,6 @@ impl Tree {
             .is_some_and(|list| self.child_of_kind(list, modifier).is_some())
     }
 
-    /// The first node with this kind in `node` or below it.
     pub fn find_descendant(&self, node: NodeId, kind: SyntaxKind) -> Option<NodeId> {
         self.descendants(node).find(|&n| self.kind(n) == kind)
     }

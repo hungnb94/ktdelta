@@ -1,5 +1,3 @@
-//! ktlint's `enum-wrapping`.
-
 use crate::engine::Outcome;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta};
 use crate::syntax::SyntaxKind::*;

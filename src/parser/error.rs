@@ -1,5 +1,3 @@
-//! Syntax errors with their position.
-
 use std::fmt;
 
 use crate::syntax::SyntaxKind::*;

@@ -1,5 +1,3 @@
-//! Formats or checks one file.
-
 use std::fmt;
 use std::fs;
 use std::io::{self, Write};
@@ -14,7 +12,6 @@ use crate::engine::{
 };
 use crate::git::{ChangeSource, GitError};
 
-/// Why one file was left as it is.
 #[derive(Debug)]
 pub enum FileError {
     Read(io::Error),
@@ -24,7 +21,6 @@ pub enum FileError {
 }
 
 impl FileError {
-    /// The line printed for the file at `path`.
     pub fn describe(&self, path: &Path) -> String {
         match self {
             FileError::Format(FormatError::Syntax(error)) => format!("{}:{error}", path.display()),

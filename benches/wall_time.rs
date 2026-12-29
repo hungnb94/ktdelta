@@ -17,7 +17,6 @@ struct Target {
     lines: usize,
     /// Spaces per level. Anything but 4 gives a violation on nearly every line.
     indent: usize,
-    /// The median it must stay under.
     limit: Duration,
 }
 
@@ -88,7 +87,6 @@ impl Target {
     }
 }
 
-/// The file with a badly spaced line in the middle.
 fn edited(content: &str) -> String {
     let mut lines: Vec<&str> = content.lines().collect();
     let middle = lines.len() / 2;
@@ -146,7 +144,6 @@ fn time(command: &mut Command) -> Duration {
     elapsed
 }
 
-/// The median and 95th percentile of `RUNS` runs after the warm-up.
 fn measure(mut command: Command, restore: impl Fn()) -> (Duration, Duration) {
     let mut times = Vec::with_capacity(RUNS);
     for run in 0..WARM_UPS + RUNS {

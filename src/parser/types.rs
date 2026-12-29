@@ -1,5 +1,3 @@
-//! Type references, type arguments and type parameters.
-
 use crate::syntax::SyntaxKind::*;
 
 use super::{Completed, Parser};
@@ -45,13 +43,11 @@ impl Parser<'_> {
         self.done(list, MODIFIER_LIST);
     }
 
-    /// Whether the `(` at the current position opens function type parameters.
     fn at_function_type_parameters(&self) -> bool {
         self.matching(0)
             .is_some_and(|end| self.nth(end + 1) == ARROW)
     }
 
-    /// The position of the bracket closing the one at position `open`.
     pub(super) fn matching(&self, open: usize) -> Option<usize> {
         let mut depth = 0usize;
         let mut n = open;
@@ -71,7 +67,6 @@ impl Parser<'_> {
         }
     }
 
-    /// Splits the `?.` token at `index` into `?` and `.`.
     pub(super) fn split_safe_access(&mut self, index: usize) {
         let mut question = self.tokens[index];
         question.kind = QUEST;

@@ -57,7 +57,6 @@ pub(super) fn wrap_in_block(tree: &mut Tree, node: NodeId, stop: KindSet, indent
     tree.insert(block, close, None);
 }
 
-/// Separates the brace of `node` from what follows it.
 pub(super) fn space_after_block(tree: &mut Tree, node: NodeId) {
     let next = tree
         .next_siblings(node)

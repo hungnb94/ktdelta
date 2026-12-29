@@ -1,5 +1,3 @@
-//! ktlint's `block-comment-initial-star-alignment`.
-
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::*;
 use crate::syntax::{KindSet, NodeId};

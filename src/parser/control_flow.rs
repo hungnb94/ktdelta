@@ -1,5 +1,3 @@
-//! Blocks, statements and the control flow expressions.
-
 use crate::syntax::SyntaxKind::*;
 
 use super::{Completed, Parser};

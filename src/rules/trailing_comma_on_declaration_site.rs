@@ -1,5 +1,3 @@
-//! ktlint's `trailing-comma-on-declaration-site`.
-
 use super::trailing_comma_on_call_site::trailing_comma;
 use crate::engine::{Rule, RuleContext, RuleEntry, RuleMeta, RunAfter};
 use crate::syntax::SyntaxKind::{self, *};
