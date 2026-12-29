@@ -81,10 +81,13 @@ impl Parser<'_> {
         self.done(marker, SUPER_EXPRESSION)
     }
 
-    /// Whether a trailing lambda, possibly labelled or annotated, starts here.
     pub(super) fn at_lambda(&self) -> bool {
-        self.at(LBRACE)
-            || self.at(IDENTIFIER) && self.nth(1) == AT && self.glued(1) && self.nth(2) == LBRACE
+        !self.brace_opens_class_body
+            && (self.at(LBRACE)
+                || self.at(IDENTIFIER)
+                    && self.nth(1) == AT
+                    && self.glued(1)
+                    && self.nth(2) == LBRACE)
     }
 
     pub(super) fn lambda_argument(&mut self) {

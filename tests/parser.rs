@@ -173,3 +173,39 @@ fn a_call_takes_a_labelled_trailing_lambda() {
         );
     }
 }
+
+#[test]
+fn a_super_type_delegate_leaves_the_brace_to_the_class_body() {
+    for source in [
+        "class A(b: B) : B by b {\n    var x = 0\n        private set\n}\n",
+        "class A : B by b.c, D by d(1) {\n    fun f() {}\n}\n",
+        "object A : B by b {\n    val a = 1\n}\n",
+        "val a = object : B by b {\n    val a = 1\n}\n",
+    ] {
+        let tree = parsed(source);
+        let body = tree
+            .descendants(tree.root())
+            .find(|&node| tree.kind(node) == SyntaxKind::CLASS_BODY);
+        assert!(body.is_some(), "{source:?}");
+        let lambda = tree
+            .descendants(tree.root())
+            .find(|&node| tree.kind(node) == SyntaxKind::LAMBDA_ARGUMENT);
+        assert!(lambda.is_none(), "{source:?}");
+    }
+}
+
+#[test]
+fn delegates_keep_the_lambdas_that_belong_to_them() {
+    assert!(
+        first("val a by lazy { 1 }\n", SyntaxKind::PROPERTY_DELEGATE).contains("LAMBDA_ARGUMENT(")
+    );
+    for source in [
+        "class A : B by f({ g { } }) {}\n",
+        "class A : B by (f { }) {}\n",
+        "class A : B by b[f { }] {}\n",
+        "class A : B by object : B { val a by lazy { 1 } } {}\n",
+    ] {
+        let entry = first(source, SyntaxKind::DELEGATED_SUPER_TYPE_ENTRY);
+        assert!(entry.contains("LAMBDA_"), "{entry}");
+    }
+}

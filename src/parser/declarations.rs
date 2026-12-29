@@ -211,7 +211,7 @@ impl Parser<'_> {
                 SUPER_TYPE_CALL_ENTRY
             } else if self.at_soft(BY_KEYWORD) {
                 self.bump_as(BY_KEYWORD);
-                self.delegate_expression();
+                self.super_type_delegate();
                 DELEGATED_SUPER_TYPE_ENTRY
             } else {
                 SUPER_TYPE_ENTRY
@@ -412,7 +412,7 @@ impl Parser<'_> {
         } else if self.at_soft(BY_KEYWORD) {
             let delegate = self.start();
             self.bump_as(BY_KEYWORD);
-            self.delegate_expression();
+            self.expression();
             self.done(delegate, PROPERTY_DELEGATE);
         }
         if destructuring {

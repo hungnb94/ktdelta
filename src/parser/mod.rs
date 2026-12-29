@@ -72,6 +72,7 @@ struct Parser<'a> {
     events: Vec<Event>,
     error: Option<(usize, String)>,
     newlines: bool,
+    brace_opens_class_body: bool,
     depth: usize,
     /// Token index of the dot ending the receiver type being parsed.
     receiver_end: usize,
@@ -112,6 +113,7 @@ impl<'a> Parser<'a> {
             pos: 0,
             error: None,
             newlines: true,
+            brace_opens_class_body: false,
             depth: 0,
             receiver_end: usize::MAX,
         }
@@ -170,8 +172,10 @@ impl<'a> Parser<'a> {
 
     fn with_newlines<T>(&mut self, newlines: bool, parse: impl FnOnce(&mut Self) -> T) -> T {
         let previous = std::mem::replace(&mut self.newlines, newlines);
+        let by_clause = std::mem::replace(&mut self.brace_opens_class_body, false);
         let result = parse(self);
         self.newlines = previous;
+        self.brace_opens_class_body = by_clause;
         result
     }
 

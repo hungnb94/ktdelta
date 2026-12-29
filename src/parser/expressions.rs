@@ -35,9 +35,10 @@ impl Parser<'_> {
         self.binary(ASSIGNMENT);
     }
 
-    /// The expression after `by`, which a following `{` belongs to.
-    pub(super) fn delegate_expression(&mut self) {
+    pub(super) fn super_type_delegate(&mut self) {
+        let previous = std::mem::replace(&mut self.brace_opens_class_body, true);
         self.expression();
+        self.brace_opens_class_body = previous;
     }
 
     fn binary(&mut self, min_power: u8) {
