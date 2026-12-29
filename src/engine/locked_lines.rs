@@ -4,7 +4,7 @@ use crate::syntax::TextChange;
 
 /// Every line owns its terminator, so joining lines or ending an unterminated
 /// one changes it.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct LockedLines {
     /// Per current line, the index of the original line it must stay equal to.
     origins: Vec<Option<u32>>,

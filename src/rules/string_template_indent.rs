@@ -236,13 +236,16 @@ impl Rule for StringTemplateIndent {
         {
             return;
         }
-        fix_surrounding_lines(&self.indent, node, cx);
-        let tree = cx.tree();
-        if has_mixed_indentation(&tree.text(node)) {
-            return;
-        }
-        let margin = self.margin(tree, node);
-        self.indent_lines(node, &margin, cx);
+        // Indenting only some lines of a string would change its value.
+        cx.fix_together(|cx| {
+            fix_surrounding_lines(&self.indent, node, cx);
+            let tree = cx.tree();
+            if has_mixed_indentation(&tree.text(node)) {
+                return;
+            }
+            let margin = self.margin(tree, node);
+            self.indent_lines(node, &margin, cx);
+        });
     }
 }
 
@@ -255,5 +258,31 @@ mod tests {
     fn moving_the_quotes_off_a_locked_line_is_skipped() {
         let source = "val x = \"\"\"\n    a\n    \"\"\".trimIndent()\n\nval y = 1\n";
         assert_eq!(format_line(ENTRY, source, 5), source);
+    }
+
+    /// The rule runs only along with `indent`.
+    fn format(source: &str, changed: std::ops::RangeInclusive<usize>) -> String {
+        let rules = [crate::rules::indent::ENTRY, ENTRY];
+        let config = crate::editorconfig::Config::default();
+        crate::engine::run_format(&rules, source, &config, Some(&[changed]))
+            .unwrap()
+            .output
+    }
+
+    #[test]
+    fn a_string_with_an_unchanged_line_to_indent_is_left_whole() {
+        let source = "val x =\n    \"\"\"\n  a:\n    b\n    \"\"\".trimIndent()\n";
+        for line in 1..=5 {
+            assert_eq!(format(source, line..=line), source);
+        }
+    }
+
+    #[test]
+    fn a_string_whose_lines_are_all_changed_is_indented() {
+        let source = "val x =\n    \"\"\"\n  a\n    \"\"\".trimIndent()\n";
+        assert_eq!(
+            format(source, 1..=4),
+            "val x =\n    \"\"\"\n    a\n    \"\"\".trimIndent()\n"
+        );
     }
 }

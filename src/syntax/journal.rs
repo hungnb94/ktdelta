@@ -28,11 +28,20 @@ pub(crate) struct Journal {
     changes: Vec<Change>,
     recording: bool,
     edit: Option<TextChange>,
+    /// The part of `edit` made since the last `take_step`.
+    step: Option<TextChange>,
     /// The revision at the last `begin`.
     base_revision: u64,
 }
 
 impl Journal {
+    /// Call before `text` is changed.
+    fn record(&mut self, text: &str, offset: usize, removed: usize, inserted: usize) {
+        for change in [&mut self.edit, &mut self.step] {
+            TextChange::include(change, text, offset, removed, inserted);
+        }
+    }
+
     pub(super) fn is_recording(&self) -> bool {
         self.recording
     }
@@ -98,6 +107,7 @@ impl Tree {
     pub fn begin(&mut self) -> Mark {
         self.journal.recording = true;
         self.journal.edit = None;
+        self.journal.step = None;
         self.journal.base_revision = self.revision;
         Mark {
             changes: self.journal.changes.len(),
@@ -107,6 +117,12 @@ impl Tree {
 
     pub fn changes_since(&self, _mark: Mark) -> Option<&TextChange> {
         self.journal.edit.as_ref()
+    }
+
+    /// The text changed since `begin` or the last call, for a transaction
+    /// that is judged edit by edit.
+    pub fn take_step(&mut self) -> Option<TextChange> {
+        self.journal.step.take()
     }
 
     pub fn commit(&mut self, mark: Mark) {
@@ -331,13 +347,7 @@ impl Tree {
             .then(|| at.unwrap_or_else(|| self.walk_offset(leaf)));
         if let Some(offset) = offset {
             if self.journal.recording {
-                TextChange::include(
-                    &mut self.journal.edit,
-                    &self.text,
-                    offset,
-                    old_len,
-                    len as usize,
-                );
+                self.journal.record(&self.text, offset, old_len, len as usize);
             }
             let new = &self.buffer[start as usize..(start + len) as usize];
             self.text.replace_range(offset..offset + old_len, new);
@@ -358,7 +368,7 @@ impl Tree {
             .then(|| at.unwrap_or_else(|| self.walk_offset(node)));
         if let Some(offset) = offset {
             if self.journal.recording {
-                TextChange::include(&mut self.journal.edit, &self.text, offset, len, 0);
+                self.journal.record(&self.text, offset, len, 0);
             }
             self.text.replace_range(offset..offset + len, "");
         }
@@ -417,7 +427,7 @@ impl Tree {
             .then(|| at.unwrap_or_else(|| self.walk_offset(node)));
         if let Some(offset) = offset {
             if self.journal.recording {
-                TextChange::include(&mut self.journal.edit, &self.text, offset, 0, len);
+                self.journal.record(&self.text, offset, 0, len);
             }
             let text = self.collect_text(node);
             self.text.insert_str(offset, &text);

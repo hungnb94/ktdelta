@@ -1,7 +1,9 @@
+use std::rc::Rc;
+
 use super::locked_lines::LockedLines;
 use super::violation::Violation;
 use crate::editorconfig::{Config, OFF};
-use crate::syntax::{KindSet, NodeId, Tree, utf16_len};
+use crate::syntax::{KindSet, Mark, NodeId, Tree, utf16_len};
 
 /// A formatting rule. A new instance is created for each traversal, and nodes
 /// are visited depth first.
@@ -120,6 +122,45 @@ pub enum Outcome {
     Skipped,
 }
 
+/// The fixes of one `fix_together`, which share a transaction.
+struct Group {
+    mark: Mark,
+    /// Renumbered edit by edit; replaces the real locks if all edits pass.
+    locked: Option<LockedLines>,
+    /// The source and its line feeds from before the first edit.
+    original: Option<(String, Rc<[usize]>)>,
+    /// Per edit, where it starts and its length before and after.
+    edits: Vec<(usize, usize, usize)>,
+    violations_before: usize,
+    refused: bool,
+}
+
+impl Group {
+    /// Where `offset` of the current text was before the edits.
+    fn original_offset(&self, offset: usize) -> usize {
+        self.edits
+            .iter()
+            .rev()
+            .fold(offset, |offset, &(start, old, new)| {
+                if offset >= start + new {
+                    offset - new + old
+                } else {
+                    offset.min(start + old)
+                }
+            })
+    }
+}
+
+fn position(source: &str, newlines: &[usize], offset: usize) -> (usize, usize) {
+    let mut offset = offset.min(source.len());
+    while !source.is_char_boundary(offset) {
+        offset -= 1;
+    }
+    let line = newlines.partition_point(|&newline| newline < offset);
+    let line_start = line.checked_sub(1).map_or(0, |last| newlines[last] + 1);
+    (line + 1, utf16_len(&source[line_start..offset]) + 1)
+}
+
 pub struct RuleContext<'a> {
     pub(super) tree: &'a mut Tree,
     pub(super) config: &'a Config,
@@ -130,6 +171,7 @@ pub struct RuleContext<'a> {
     pub(super) max_line_length_enabled: bool,
     pub(super) fixed: bool,
     pub(super) stopped: bool,
+    group: Option<Group>,
 }
 
 impl<'a> RuleContext<'a> {
@@ -149,6 +191,7 @@ impl<'a> RuleContext<'a> {
             max_line_length_enabled: true,
             fixed: false,
             stopped: false,
+            group: None,
         }
     }
 
@@ -183,6 +226,41 @@ impl<'a> RuleContext<'a> {
         self.stopped = true;
     }
 
+    /// Makes the calls of `fix` in `fixes` one transaction, for edits that are
+    /// only right together. A rule must not keep state from inside `fixes`:
+    /// every `fix` there answers `Fixed` although all may be rolled back.
+    pub fn fix_together(&mut self, fixes: impl FnOnce(&mut RuleContext<'a>)) {
+        if self.locked.is_none() && !self.check_only {
+            return fixes(self);
+        }
+        debug_assert!(self.group.is_none());
+        self.tree.start_offset(self.tree.root());
+        self.group = Some(Group {
+            mark: self.tree.begin(),
+            locked: self.locked.as_deref().cloned(),
+            original: None,
+            edits: Vec::new(),
+            violations_before: self.violations.len(),
+            refused: false,
+        });
+        fixes(self);
+        let Some(group) = self.group.take() else {
+            return;
+        };
+        if group.refused {
+            self.violations.truncate(group.violations_before);
+        }
+        if group.refused || self.check_only {
+            self.tree.rollback(group.mark);
+            return;
+        }
+        if let (Some(locked), Some(renumbered)) = (&mut self.locked, group.locked) {
+            **locked = renumbered;
+        }
+        self.fixed |= !group.edits.is_empty();
+        self.tree.commit(group.mark);
+    }
+
     /// Reports a violation at `offset` and applies `edit` as one transaction.
     pub fn fix(
         &mut self,
@@ -190,8 +268,11 @@ impl<'a> RuleContext<'a> {
         message: impl Into<String>,
         edit: impl FnOnce(&mut Tree),
     ) -> Outcome {
+        if self.group.is_some() {
+            return self.fix_in_group(offset, message.into(), edit);
+        }
         let newlines = self.tree.newlines();
-        let (line, column) = self.position(&newlines, offset);
+        let (line, column) = position(self.tree.source(), &newlines, offset);
         // Lets the edit find its own offsets without walking the tree.
         self.tree.start_offset(self.tree.root());
         let mark = self.tree.begin();
@@ -220,15 +301,37 @@ impl<'a> RuleContext<'a> {
         }
     }
 
-    fn position(&self, newlines: &[usize], offset: usize) -> (usize, usize) {
-        let source = self.tree.source();
-        let mut offset = offset.min(source.len());
-        while !source.is_char_boundary(offset) {
-            offset -= 1;
+    fn fix_in_group(
+        &mut self,
+        offset: usize,
+        message: String,
+        edit: impl FnOnce(&mut Tree),
+    ) -> Outcome {
+        let Some(group) = &mut self.group else {
+            return Outcome::Skipped;
+        };
+        let at = group.original_offset(offset);
+        let newlines = self.tree.newlines();
+        let (source, lines) = group
+            .original
+            .get_or_insert_with(|| (self.tree.source().to_string(), Rc::clone(&newlines)));
+        let (line, column) = position(source, lines, at);
+        edit(self.tree);
+        if let Some(change) = self.tree.take_step() {
+            if let Some(locked) = &mut group.locked {
+                group.refused = group.refused
+                    || !locked.try_apply(self.tree.source(), &change, &newlines, true);
+            }
+            let new = change.new_end - change.start;
+            group.edits.push((change.start, change.old.len(), new));
         }
-        let line = newlines.partition_point(|&newline| newline < offset);
-        let line_start = line.checked_sub(1).map_or(0, |last| newlines[last] + 1);
-        (line + 1, utf16_len(&source[line_start..offset]) + 1)
+        self.violations.push(Violation {
+            line,
+            column,
+            rule: self.rule,
+            message,
+        });
+        Outcome::Fixed
     }
 }
 
@@ -269,6 +372,33 @@ mod tests {
         assert_eq!(cx.fix(3, "wide", widen), Outcome::Skipped);
         assert_eq!(tree.source(), "a\nb c");
         assert_eq!(found.len(), 1);
+    }
+
+    #[test]
+    fn a_group_with_one_refused_fix_changes_nothing() {
+        let (mut tree, config, mut found) = (tree(), Config::default(), Vec::new());
+        let mut locked = LockedLines::new(tree.source(), &[2..=2]);
+        let first = tree.children(tree.root()).next().unwrap();
+        let mut cx = RuleContext::new(&mut tree, &config, "test", &mut found).locking(&mut locked);
+        cx.fix_together(|cx| {
+            let _ = cx.fix(3, "wide", widen);
+            let _ = cx.fix(0, "locked", |tree| tree.replace_text(first, "x"));
+        });
+        assert_eq!(tree.source(), "a\nb c");
+        assert!(found.is_empty());
+    }
+
+    #[test]
+    fn a_group_reports_positions_from_before_its_edits() {
+        let (mut tree, config, mut found) = (tree(), Config::default(), Vec::new());
+        let first = tree.children(tree.root()).next().unwrap();
+        let mut cx = RuleContext::new(&mut tree, &config, "test", &mut found).check_only();
+        cx.fix_together(|cx| {
+            let _ = cx.fix(0, "split", |tree| tree.replace_text(first, "a\na"));
+            let _ = cx.fix(5, "wide", widen);
+        });
+        assert_eq!(tree.source(), "a\nb c");
+        assert_eq!((found[1].line, found[1].column), (2, 2));
     }
 
     #[test]
