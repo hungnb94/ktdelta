@@ -188,8 +188,7 @@ fn allows(
     keep: bool,
 ) -> bool {
     // ktlint can move code behind a line comment; only whole files take that.
-    !comments_out_code(tree, change)
-        && locked.try_apply(tree.source(), change, old_newlines, keep)
+    !comments_out_code(tree, change) && locked.try_apply(tree.source(), change, old_newlines, keep)
 }
 
 fn position(source: &str, newlines: &[usize], offset: usize) -> (usize, usize) {
@@ -378,6 +377,8 @@ impl<'a> RuleContext<'a> {
 
 #[cfg(test)]
 mod tests {
+    use std::ops::RangeInclusive;
+
     use super::*;
     use crate::syntax::SyntaxKind::*;
     use crate::syntax::TreeBuilder;
@@ -418,7 +419,7 @@ mod tests {
     #[test]
     fn a_group_with_one_refused_fix_changes_nothing() {
         let (mut tree, config, mut found) = (tree(), Config::default(), Vec::new());
-        let mut locked = LockedLines::new(tree.source(), &[2..=2]);
+        let mut locked = LockedLines::new(tree.source(), &[RangeInclusive::new(2, 2)]);
         let first = tree.children(tree.root()).next().unwrap();
         let mut cx = RuleContext::new(&mut tree, &config, "test", &mut found).locking(&mut locked);
         cx.fix_together(|cx| {

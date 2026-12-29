@@ -80,6 +80,8 @@ impl Rule for TryCatchFinallySpacing {
 
 #[cfg(test)]
 mod tests {
+    use std::ops::RangeInclusive;
+
     use super::*;
     use crate::rules::format_line;
 
@@ -93,7 +95,13 @@ mod tests {
     fn joining_behind_a_line_comment_is_skipped_for_changed_lines() {
         let source = "fun a() {\n    try {\n    } // b\n    finally {\n    }\n}\n";
         let config = crate::editorconfig::Config::default();
-        let result = crate::engine::run_format(&[ENTRY], source, &config, Some(&[3..=4])).unwrap();
+        let result = crate::engine::run_format(
+            &[ENTRY],
+            source,
+            &config,
+            Some(&[RangeInclusive::new(3, 4)]),
+        )
+        .unwrap();
         assert_eq!(result.output, source);
     }
 }
