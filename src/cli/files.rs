@@ -118,6 +118,11 @@ fn changed_below(
     Ok(())
 }
 
+/// Whether a file that is not on disk can still be checked in the index.
+fn is_only_staged(path: &Path, source: Option<&dyn ChangeSource>, staged: bool) -> bool {
+    staged && is_kotlin(path) && source.is_some_and(|source| source.staged_content(path).is_ok())
+}
+
 /// The files the given paths stand for, without paths the current folder, and
 /// the paths that cannot be used. With `source`, only changed files.
 pub fn plan(
@@ -135,7 +140,7 @@ pub fn plan(
     let mut failed = Vec::new();
     for path in paths {
         let result = match fs::metadata(path) {
-            Err(error) => Err(FileError::Read(error)),
+            Err(error) if !is_only_staged(path, source, staged) => Err(FileError::Read(error)),
             Ok(metadata) if metadata.is_dir() => match source {
                 Some(source) => changed_below(path, source, staged, &mut found),
                 None => {
@@ -147,7 +152,7 @@ pub fn plan(
                     Ok(())
                 }
             },
-            Ok(_) => {
+            _ => {
                 if is_kotlin(path) {
                     let target = match source {
                         Some(_) => Target::Changed(path.clone()),

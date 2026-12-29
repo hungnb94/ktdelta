@@ -66,12 +66,14 @@ fn line(mut bytes: Vec<u8>) -> OsString {
     OsStr::from_bytes(&bytes).to_os_string()
 }
 
+/// The nearest existing folder above `file` and the path below it, so that a
+/// staged file is found after its folder was deleted.
 fn split(file: &Path) -> (&Path, &OsStr) {
-    let folder = file
-        .parent()
-        .filter(|parent| !parent.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    (folder, file.file_name().unwrap_or(file.as_os_str()))
+    file.ancestors()
+        .skip(1)
+        .find(|folder| folder.is_dir())
+        .and_then(|folder| Some((folder, file.strip_prefix(folder).ok()?.as_os_str())))
+        .unwrap_or((Path::new("."), file.as_os_str()))
 }
 
 fn spawn_diff(

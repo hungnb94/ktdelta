@@ -1,5 +1,7 @@
 mod common;
 
+use std::fs;
+
 use common::Folder;
 
 #[test]
@@ -53,4 +55,22 @@ fn all_and_staged_cannot_be_combined() {
     let folder = Folder::new();
     let output = folder.ktdelta(&["check", "--all", "--staged"]);
     assert_eq!(output.status.code(), Some(2));
+}
+
+#[test]
+fn a_staged_file_is_checked_after_it_and_its_folder_are_deleted() {
+    let folder = Folder::repository();
+    folder.write("sub/a.kt", "val a=1\n");
+    folder.git(&["add", "sub/a.kt"]);
+    fs::remove_dir_all(folder.path().join("sub")).unwrap();
+    for arguments in [
+        &["check", "--staged", "sub/a.kt"][..],
+        &["check", "--staged"][..],
+    ] {
+        let output = folder.ktdelta(arguments);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(String::from_utf8_lossy(&output.stdout).contains("sub/a.kt:1: "));
+    }
+    let output = folder.ktdelta(&["check", "--staged", "sub/missing.kt"]);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
 }
